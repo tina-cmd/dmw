@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SPRS Report - MWPTD System</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    @media print {
+      @page { size: A3 landscape; margin: 8mm; }
+      .no-print { display: none !important; }
+      .sidebar, .topbar { display: none !important; }
+      .page-content { margin-left: 0 !important; padding: 4px !important; }
+    }
+    .sprs-scroll { overflow-x: auto; }
+    .sprs-scroll-top { overflow-x: auto; overflow-y: hidden; height: 12px; margin-bottom: 2px; }
+    .sprs-scroll-top > div { height: 1px; }
+    .sprs-table { border-collapse: collapse; font-size: 9.5px; width: 100%; min-width: 1750px; }
+    .sprs-table th, .sprs-table td { border: 1px solid #d0d5dd; padding: 3px 4px; text-align: center; vertical-align: middle; line-height: 1.35; }
+    .sprs-table .c-ind { text-align: left; width: 260px; min-width: 240px; max-width: 280px; white-space: normal; word-break: break-word; }
+    .sprs-table .c-sub { width: 34px; min-width: 34px; font-weight: 700; font-size: 8.5px; color: #555; }
+    .sprs-table .c-tgt { width: 50px; min-width: 48px; background: #eef2ff; color: #2a3f7e; font-weight: 600; }
+    .sprs-table .c-mo  { width: 46px; min-width: 44px; }
+    .sprs-table .c-tot { width: 58px; min-width: 55px; font-weight: 700; background: #f1f5ff; color: #1a3a6b; border-left: 2px solid #aab4d4; }
+    .sprs-table .c-prv { width: 55px; min-width: 52px; background: #f7f7f8; color: #666; font-size: 9px; }
+    .sprs-table .c-pct { width: 52px; min-width: 48px; font-size: 9px; color: #555; }
+    .sprs-table thead tr:first-child th { background: #1a3a6b; color: white; font-size: 10px; font-weight: 700; letter-spacing: 0.3px; }
+    .sprs-table thead tr:first-child th.c-tgt { background: #2a4d8f; }
+    .sprs-table thead tr:first-child th.c-tot { background: #162f59; border-left: 2px solid #aab4d4; }
+    .sprs-table thead tr:first-child th.c-prv { background: #3d5a8a; }
+    .sprs-table thead th.th-sub { background: #2a4d8f; font-size: 9.5px; }
+    /* Section and sub-header rows */
+    .r-section td { background: #1a3a6b !important; color: #f0c040; font-weight: 700; text-align: left !important; font-size: 10.5px; padding: 5px 10px; letter-spacing: 0.4px; border-color: #0f2240; text-transform: uppercase; }
+    .r-hdr td { background: #dde3f0; color: #1a3a6b; font-weight: 600; text-align: left !important; padding: 3px 8px; font-size: 9.5px; border-color: #bcc5df; }
+    /* Data rows alternating */
+    .r-m   { background: #f8faff; }
+    .r-f   { background: #fff8fb; }
+    .r-rv  { background: #f5faff; }
+    .r-mc  { background: #fdfaf2; }
+    .r-tov { background: #f5fff7; }
+    .r-single, .r-amount { background: #fafbfc; }
+    .r-pct { background: #f7f8fc; font-style: italic; color: #445; }
+    /* Hover highlight */
+    .sprs-table tbody tr:not(.r-section):not(.r-hdr):hover td { background: #edf1fb !important; }
+    /* Inputs */
+    .sprs-table input[type="number"] { width: 40px; text-align: center; border: none; background: transparent; font-size: 9.5px; font-family: inherit; padding: 0; color: inherit; font-weight: 600; }
+    .sprs-table .c-tot, .sprs-table .c-prv, .sprs-table .c-pct { font-weight: 700; }
+    .sprs-table tbody td { font-weight: 500; }
+    .r-section td, .r-hdr td { font-weight: 700; }
+    .sprs-table input[type="number"]:focus { background: #e8edfa; outline: 1px solid #5577cc; border-radius: 2px; }
+    .c-tgt input { width: 44px; }
+    .scroll-hint { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+    @media print {
+      .scroll-hint { display: none; }
+      .sprs-table td, .sprs-table th { font-size: 8px !important; padding: 1px 2px !important; }
+      .sprs-table .c-ind { font-size: 8px !important; }
+    }
+    /* ── Header ── */
+    .sprs-header { border-bottom: 3px solid #c8a44a; padding: 12px 20px 10px; }
+    .sprs-header .agency-name { font-family: 'Times New Roman', Georgia, serif; font-size: 26px; font-weight: 900; color: #1a3a6b; line-height: 1.1; }
+    .sprs-header .region-name { font-size: 14px; font-weight: 700; color: #1a3a6b; margin-top: 3px; }
+    .sprs-header .address    { font-size: 11px; color: #555; margin-top: 2px; }
+    .sprs-header .republic   { font-size: 11.5px; font-style: italic; color: #666; }
+    .sprs-title { text-align: center; font-size: 13px; font-weight: 700; text-transform: uppercase; color: #1a3a6b; letter-spacing: 0.5px; margin: 6px 0 2px; }
+    .sprs-subtitle { text-align: center; font-size: 12px; color: #333; margin-bottom: 8px; }
+    @media print {
+      .sprs-header { border-bottom: 2px solid #c8a44a !important; }
+      .sprs-header .agency-name { font-size: 22px; }
+    }
+    .ind0 { padding-left:  6px !important; }
+    .ind1 { padding-left: 18px !important; }
+    .ind2 { padding-left: 30px !important; }
+    .ind3 { padding-left: 42px !important; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar no-print">
+    <div class="sidebar-brand">
+      <img src="../../../assets/dmw-seal.png" alt="DMW" onerror="this.style.display='none'">
+      <div class="brand-text">
+        <div class="brand-title">DMW &ndash; CARAGA</div>
+        <div class="brand-sub">MWPTD System</div>
+        <div class="brand-caption">Protection Division</div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Main</div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html"><i class="nav-icon fas fa-house"></i> Dashboard</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Case Management</div>
+      <nav class="sidebar-nav">
+        <a href="entry-form.html" onclick="sessionStorage.removeItem('editCaseId')"><i class="nav-icon fas fa-pen-to-square"></i> New Case Entry</a>
+        <a href="cases-list.html"><i class="nav-icon fas fa-clipboard-list"></i> All Cases</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Forms</div>
+      <nav class="sidebar-nav">
+        <a href="lad-form.html"><i class="nav-icon fas fa-file-lines"></i> LAD Form</a>
+        <a href="pre-employment-form.html"><i class="nav-icon fas fa-file-lines"></i> Pre-Employment</a>
+        <a href="post-employment-form.html"><i class="nav-icon fas fa-file-lines"></i> Post-Employment</a>
+        <a href="sena-form.html"><i class="nav-icon fas fa-file-lines"></i> SENA Form</a>
+        <a href="mediation-form.html"><i class="nav-icon fas fa-scale-balanced"></i> Mediation Form</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Reports</div>
+      <nav class="sidebar-nav">
+        <a href="sprs-report.html" class="active"><i class="nav-icon fas fa-file-lines"></i> SPRS Report</a>
+        <a href="statistics.html"><i class="nav-icon fas fa-file-lines"></i> Statistics</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Planner</div>
+      <nav class="sidebar-nav">
+        <a href="calendar.html"><i class="nav-icon fas fa-calendar-days"></i> Calendar &amp; Events</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Documents</div>
+      <nav class="sidebar-nav">
+        <a href="files.html"><i class="nav-icon fas fa-folder-open"></i> File Management</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">System</div>
+      <nav class="sidebar-nav">
+        <a href="users.html"><i class="nav-icon fas fa-users-gear"></i> User Management</a>
+        <a href="profile.html"><i class="nav-icon fas fa-circle-user"></i> My Profile</a>
+        <a href="help.html"><i class="nav-icon fas fa-circle-question"></i> Help</a>
+        <a href="#" onclick="logout()"><i class="nav-icon fas fa-right-from-bracket"></i> Logout</a>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- TOPBAR -->
+  <div class="topbar no-print">
+    <div class="topbar-left">
+      <div class="topbar-title">SPRS Report</div>
+    </div>
+    <div class="topbar-actions">
+      <div class="topbar-user" id="userName">Loading...</div>
+    </div>
+  </div>
+
+  <!-- PAGE CONTENT -->
+  <main class="page-content">
+    <div class="container" style="max-width:none;">
+
+      <!-- Office Header -->
+      <div class="card sprs-header">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:16px;">
+          <img src="../../../assets/dmw-seal.png" alt="DMW" style="height:72px; flex-shrink:0;" onerror="this.style.display='none'">
+          <div style="flex:1; text-align:center;">
+            <div class="republic">Republic of the Philippines</div>
+            <div class="agency-name">Department of Migrant Workers</div>
+            <div class="region-name">Regional Office &ndash; XIII (Caraga)</div>
+            <div class="address">3rd Floor Esquina Dos Building, J.C. Aquino Avenue corner Doongan Road, Butuan City, Agusan del Norte, 8600</div>
+          </div>
+          <img src="../../../assets/bagong-pilipinas.png" alt="Bagong Pilipinas" style="height:72px; flex-shrink:0;" onerror="this.style.display='none'">
+        </div>
+        <div class="sprs-title">Statistical Performance Reporting System (SPRS)</div>
+        <div class="sprs-subtitle">Calendar Year: <strong id="printYear">—</strong></div>
+      </div>
+
+      <!-- Report Table -->
+      <div class="card">
+        <div class="card-body" style="padding:8px;">
+
+          <!-- Controls (no-print) -->
+          <div class="no-print" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:4px 2px 8px; border-bottom:1px solid #e5e7eb; margin-bottom:6px;">
+            <label style="font-size:12px; font-weight:600; margin:0;">Year</label>
+            <select id="reportYear" onchange="onYearChange()" style="width:80px; padding:3px 6px; font-size:12px; height:28px;">
+              <option>2026</option><option>2025</option><option>2024</option><option>2023</option>
+            </select>
+            <button class="btn btn-success btn-sm" onclick="saveYear()" style="padding:3px 10px; font-size:12px; height:28px;"><i class="fas fa-save"></i> Save</button>
+            <button class="btn btn-primary btn-sm" onclick="window.print()" style="padding:3px 10px; font-size:12px; height:28px;"><i class="fas fa-print"></i> Print</button>
+            <span id="saveStatus" style="font-size:11px; color:var(--text-muted);"></span>
+          </div>
+
+          <!-- Top scrollbar -->
+          <div class="sprs-scroll-top no-print" id="scrollTop"><div id="scrollTopInner"></div></div>
+          <div class="sprs-scroll" id="scrollMain">
+            <table class="sprs-table">
+              <thead>
+                <tr>
+                  <th rowspan="2" class="c-ind">Indicators</th>
+                  <th rowspan="2" class="c-sub">Sub</th>
+                  <th rowspan="2" class="c-tgt">Target</th>
+                  <th colspan="12">Physical Accomplishment</th>
+                  <th colspan="2">TOTAL</th>
+                  <th rowspan="2" class="c-pct">%<br>Change</th>
+                  <th rowspan="2" class="c-pct">% vs<br>Target</th>
+                </tr>
+                <tr>
+                  <th class="th-sub c-mo">JAN</th><th class="th-sub c-mo">FEB</th><th class="th-sub c-mo">MAR</th>
+                  <th class="th-sub c-mo">APR</th><th class="th-sub c-mo">MAY</th><th class="th-sub c-mo">JUN</th>
+                  <th class="th-sub c-mo">JUL</th><th class="th-sub c-mo">AUG</th><th class="th-sub c-mo">SEP</th>
+                  <th class="th-sub c-mo">OCT</th><th class="th-sub c-mo">NOV</th><th class="th-sub c-mo">DEC</th>
+                  <th class="th-sub c-tot" id="hd-cur">—</th>
+                  <th class="th-sub c-prv" id="hd-prv">—</th>
+                </tr>
+              </thead>
+              <tbody id="sprsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+  // Sync top/bottom scrollbars
+  const scrollMain = document.getElementById('scrollMain');
+  const scrollTop  = document.getElementById('scrollTop');
+  const scrollTopInner = document.getElementById('scrollTopInner');
+  function syncTopWidth() {
+    const tbl = scrollMain.querySelector('table');
+    if (tbl) scrollTopInner.style.width = tbl.offsetWidth + 'px';
+  }
+  scrollMain.addEventListener('scroll', () => { scrollTop.scrollLeft = scrollMain.scrollLeft; });
+  scrollTop.addEventListener('scroll',  () => { scrollMain.scrollLeft = scrollTop.scrollLeft; });
+  window.addEventListener('resize', syncTopWidth);
+
+  const { ipcRenderer } = require('electron');
+  const currentUser = JSON.parse(sessionStorage.getItem('currentUser') || 'null');
+  if (!currentUser) window.location.href = 'login.html';
+  document.getElementById('userName').textContent = currentUser.full_name;
+
+  function navigate(p) { window.location.href = p; }
+  function logout()    { sessionStorage.clear(); window.location.href = 'login.html'; }
+
+  // ── INDICATOR DEFINITIONS ────────────────────────────────────────
+  // t: 'section' | 'h' (sub-header) | 'mf' | 'rmt' (RV/MC/TOV) | 'single' | 'pct' | 'amount'
+  const SPEC = [
+    { t:'section', label:'Migrant Workers Protection Division' },
+    { key:'la',       label:'1. Number of clients provided with legal assistance',                                                t:'mf' },
+    { key:'la_ir',    label:'1.1 Number of complainants assisted in the preparation of complaint affidavits for Illegal Recruitment (IR)', t:'mf', ind:1 },
+    { key:'la_tip',   label:'1.2 Number of complainants assisted in the preparation of complaint affidavits for TIP cases',       t:'mf', ind:1 },
+    { key:'la_adr',   label:'1.3 Number of clients with request for assistance referred for Alternative Dispute Resolution (ADR)',t:'mf', ind:1 },
+    { key:'rv',       label:'1.4 Number of complainants assisted in the filing of Recruitment Violation (RV) complaints',         t:'mf', ind:1 },
+    { key:'rv_adr',   label:'1.5 Number of complaints assisted in the filing of RV complaints after failure of ADR',              t:'mf', ind:1 },
+    { t:'h',          label:'1.6 Number of complainants assisted in filing of disciplinary action cases:' },
+    { key:'dae',      label:'1.6.1 Disciplinary Action against the Employer (DAE)',  t:'mf', ind:2 },
+    { key:'daw',      label:'1.6.2 Disciplinary Action against the Worker (DAW)',    t:'mf', ind:2 },
+    { key:'other_ag', label:'1.7 Number of complainants referred to other agencies or were accorded other forms of assistance',   t:'mf', ind:1 },
+    { key:'other_fa', label:'1.8 Number of clients provided with other forms of assistance',                                      t:'mf', ind:1 },
+    { key:'court',    label:'2. Number of court hearings attended as special collaborating prosecutor',                            t:'single' },
+    { key:'air_sem',  label:'3. AIR/TIP Campaign seminars conducted',                                                             t:'single' },
+    { key:'air_part', label:'3.1 Number of AIR/TIP participants',                                                                 t:'mf', ind:1 },
+    { key:'cet',      label:'4. Number of Capability Enhancement Training (CET) conducted for OFW Help Desks Personnel, Law Enforcers, PESO Managers, and others', t:'single' },
+    { key:'cet_part', label:'4.1 Number of CET participants',                                                                     t:'mf', ind:1 },
+    { t:'section', label:'Alternative Dispute Resolution (ADR)' },
+    { key:'p_start',  label:'8.2 Pending requests for ADR at the beginning',                                                      t:'rmt' },
+    { key:'new_req',  label:'9.3 New Requests for ADR received',                                                                  t:'rmt' },
+    { t:'h',          label:'9.4 Number of requests for ADR disposed' },
+    { t:'h',          label:'9.4.1 Settled', ind:1 },
+    { key:'set_comp', label:'9.4.1.1 Compromised Agreement',          t:'rmt', ind:2 },
+    { key:'wdraw',    label:'9.4.2 Withdrawn',                        t:'rmt', ind:1 },
+    { t:'h',          label:'9.4.2 Docketed', ind:1 },
+    { key:'dock_adj', label:'9.4.2.1 Induced to Adjudication Office (RV)', t:'single', ind:2 },
+    { key:'dock_nlrc',label:'9.4.2.2 Induced to NLRC (MC)',           t:'single', ind:2 },
+    { key:'dropped',  label:'9.4.3 Dropped',                          t:'rmt',    ind:1 },
+    { key:'p_end',    label:'9.5 Requests for ADR pending at the end of the period', t:'rmt' },
+    { key:'disp_rate',   label:'9.6 Disposition Rate (%)',            t:'pct' },
+    { key:'settle_rate', label:'9.7 Settlement Rate (%)',             t:'pct' },
+    { key:'settle_amt',  label:'9.8 Settlement Amount (PhP)',         t:'amount' },
+    { key:'disp_party',  label:'9.9 Number of disputing party',       t:'mf' },
+    { key:'disp_lb',     label:'9.9.1 Landbased',                     t:'mf', ind:1 },
+    { key:'disp_sb',     label:'9.9.2 Seabased',                      t:'mf', ind:1 },
+    { key:'ben',         label:'9.10 Number of parties benefited (Monetary)', t:'mf' },
+    { key:'ben_lb',      label:'9.10.1 Landbased',                    t:'mf', ind:1 },
+    { key:'ben_sb',      label:'9.10.2 Seabased',                     t:'mf', ind:1 },
+  ];
+
+  const MOS   = [1,2,3,4,5,6,7,8,9,10,11,12];
+  const NCOLS = 19; // total table columns
+
+  // ── TABLE BUILDING ───────────────────────────────────────────────
+  function inp(id, isAmt) {
+    return `<input type="number" id="${id}" min="0" value="0"${isAmt?' step="0.01"':''} oninput="recalc()">`;
+  }
+
+  function buildRows(s) {
+    const ip = 'ind' + (s.ind || 0);
+    if (s.t === 'section') return `<tr class="r-section"><td colspan="${NCOLS}">${s.label}</td></tr>`;
+    if (s.t === 'h')       return `<tr class="r-hdr"><td colspan="${NCOLS}" class="c-ind ${ip}">${s.label}</td></tr>`;
+
+    if (s.t === 'mf') {
+      const mCells = MOS.map(m => `<td class="c-mo">${inp(s.key+'_m_'+m)}</td>`).join('');
+      const fCells = MOS.map(m => `<td class="c-mo">${inp(s.key+'_f_'+m)}</td>`).join('');
+      return `
+      <tr class="r-m">
+        <td class="c-ind ${ip}" rowspan="2">${s.label}</td>
+        <td class="c-sub">M</td>
+        <td class="c-tgt" rowspan="2">${inp(s.key+'_tgt')}</td>
+        ${mCells}
+        <td class="c-tot" id="${s.key}_m_tot">0</td>
+        <td class="c-prv" id="${s.key}_m_prv">—</td>
+        <td class="c-pct" id="${s.key}_m_chg">—</td>
+        <td class="c-pct" id="${s.key}_m_pct">—</td>
+      </tr>
+      <tr class="r-f">
+        <td class="c-sub">F</td>
+        ${fCells}
+        <td class="c-tot" id="${s.key}_f_tot">0</td>
+        <td class="c-prv" id="${s.key}_f_prv">—</td>
+        <td class="c-pct" id="${s.key}_f_chg">—</td>
+        <td class="c-pct" id="${s.key}_f_pct">—</td>
+      </tr>`;
+    }
+
+    if (s.t === 'rmt') {
+      const subs = ['rv','mc','tov'], cls = ['r-rv','r-mc','r-tov'];
+      return subs.map((sub, i) => `
+      <tr class="${cls[i]}">
+        ${i===0 ? `<td class="c-ind ${ip}" rowspan="3">${s.label}</td>` : ''}
+        <td class="c-sub">${sub.toUpperCase()}</td>
+        ${i===0 ? `<td class="c-tgt" rowspan="3"></td>` : ''}
+        ${MOS.map(m=>`<td class="c-mo">${inp(s.key+'_'+sub+'_'+m)}</td>`).join('')}
+        <td class="c-tot" id="${s.key}_${sub}_tot">0</td>
+        <td class="c-prv" id="${s.key}_${sub}_prv">—</td>
+        <td class="c-pct" id="${s.key}_${sub}_chg">—</td>
+        <td class="c-pct">—</td>
+      </tr>`).join('');
+    }
+
+    if (s.t === 'single') {
+      return `
+      <tr class="r-single">
+        <td class="c-ind ${ip}" colspan="2">${s.label}</td>
+        <td class="c-tgt">${inp(s.key+'_tgt')}</td>
+        ${MOS.map(m=>`<td class="c-mo">${inp(s.key+'_'+m)}</td>`).join('')}
+        <td class="c-tot" id="${s.key}_tot">0</td>
+        <td class="c-prv" id="${s.key}_prv">—</td>
+        <td class="c-pct" id="${s.key}_chg">—</td>
+        <td class="c-pct" id="${s.key}_pct">—</td>
+      </tr>`;
+    }
+
+    if (s.t === 'pct') {
+      return `
+      <tr class="r-pct">
+        <td class="c-ind ${ip}" colspan="2">${s.label}</td>
+        <td class="c-tgt"></td>
+        ${MOS.map(m=>`<td class="c-mo" id="${s.key}_${m}">—</td>`).join('')}
+        <td class="c-tot" id="${s.key}_tot">—</td>
+        <td class="c-prv">—</td><td class="c-pct">—</td><td class="c-pct">—</td>
+      </tr>`;
+    }
+
+    if (s.t === 'amount') {
+      return `
+      <tr class="r-amount">
+        <td class="c-ind ${ip}" colspan="2">${s.label}</td>
+        <td class="c-tgt"></td>
+        ${MOS.map(m=>`<td class="c-mo">${inp(s.key+'_'+m, true)}</td>`).join('')}
+        <td class="c-tot" id="${s.key}_tot">0.00</td>
+        <td class="c-prv" id="${s.key}_prv">—</td>
+        <td class="c-pct">—</td><td class="c-pct">—</td>
+      </tr>`;
+    }
+    return '';
+  }
+
+  function buildTable() {
+    document.getElementById('sprsBody').innerHTML = SPEC.map(buildRows).join('');
+  }
+
+  // ── RECALCULATION ────────────────────────────────────────────────
+  function nv(id)   { const e=document.getElementById(id); return e?(parseInt(e.value)||0):0; }
+  function av(id)   { const e=document.getElementById(id); return e?(parseFloat(e.value)||0):0; }
+  function st(id,v) { const e=document.getElementById(id); if(e) e.textContent=v; }
+  function chgPct(id, cur, prv) {
+    if (!prv) { st(id, cur>0?'+100%':'—'); return; }
+    const p = ((cur-prv)/prv*100).toFixed(1);
+    st(id, (p>=0?'+':'')+p+'%');
+  }
+
+  function recalc() {
+    SPEC.forEach(s => {
+      if (!s.key || s.t==='section' || s.t==='h' || s.t==='pct') return;
+      if (s.t === 'mf') {
+        let mt=0, ft=0;
+        MOS.forEach(m => { mt+=nv(s.key+'_m_'+m); ft+=nv(s.key+'_f_'+m); });
+        st(s.key+'_m_tot', mt); st(s.key+'_f_tot', ft);
+        const tgt = nv(s.key+'_tgt');
+        st(s.key+'_m_pct', tgt>0 ? (((mt+ft)/tgt)*100).toFixed(1)+'%' : '—');
+        st(s.key+'_f_pct', '');
+      }
+      if (s.t === 'rmt') {
+        ['rv','mc','tov'].forEach(sub => {
+          let tot=0; MOS.forEach(m => tot+=nv(s.key+'_'+sub+'_'+m));
+          st(s.key+'_'+sub+'_tot', tot);
+        });
+      }
+      if (s.t === 'single') {
+        let tot=0; MOS.forEach(m => tot+=nv(s.key+'_'+m));
+        st(s.key+'_tot', tot);
+        const tgt=nv(s.key+'_tgt');
+        st(s.key+'_pct', tgt>0?(((tot/tgt)*100).toFixed(1)+'%'):'—');
+      }
+      if (s.t === 'amount') {
+        let tot=0; MOS.forEach(m => tot+=av(s.key+'_'+m));
+        st(s.key+'_tot', tot.toLocaleString('en-PH',{minimumFractionDigits:2}));
+      }
+    });
+    calcPctRows();
+  }
+
+  function calcPctRows() {
+    MOS.forEach(m => {
+      const ps      = nv(`p_start_rv_${m}`)+nv(`p_start_mc_${m}`)+nv(`p_start_tov_${m}`);
+      const nr      = nv(`new_req_rv_${m}`)+nv(`new_req_mc_${m}`)+nv(`new_req_tov_${m}`);
+      const total   = ps + nr;
+      const settled = nv(`set_comp_rv_${m}`)+nv(`set_comp_mc_${m}`)+nv(`set_comp_tov_${m}`);
+      const disposed = settled
+        + nv(`wdraw_rv_${m}`)+nv(`wdraw_mc_${m}`)+nv(`wdraw_tov_${m}`)
+        + nv(`dock_adj_${m}`)+nv(`dock_nlrc_${m}`)
+        + nv(`dropped_rv_${m}`)+nv(`dropped_mc_${m}`)+nv(`dropped_tov_${m}`);
+      st(`disp_rate_${m}`,   total>0?((disposed/total)*100).toFixed(1)+'%':'—');
+      st(`settle_rate_${m}`, total>0?((settled/total)*100).toFixed(1)+'%':'—');
+    });
+  }
+
+  // ── LOAD / SAVE ──────────────────────────────────────────────────
+  let prevData = {};
+
+  function getYear() { return parseInt(document.getElementById('reportYear').value) || new Date().getFullYear(); }
+
+  function onYearChange() {
+    const y = getYear();
+    document.getElementById('hd-cur').textContent = y;
+    document.getElementById('hd-prv').textContent = y-1;
+    document.getElementById('printYear').textContent = y;
+    loadYear();
+  }
+
+  async function loadYear() {
+    const year = getYear();
+    // Reset all inputs
+    SPEC.forEach(s => {
+      if (!s.key || s.t==='section' || s.t==='h' || s.t==='pct') return;
+      MOS.forEach(m => {
+        if (s.t==='mf')  { sv(s.key+'_m_'+m,0); sv(s.key+'_f_'+m,0); }
+        else if (s.t==='rmt') { sv(s.key+'_rv_'+m,0); sv(s.key+'_mc_'+m,0); sv(s.key+'_tov_'+m,0); }
+        else { sv(s.key+'_'+m,0); }
+      });
+    });
+    loadTargets(year);
+    try {
+      const res = await ipcRenderer.invoke('report:getSPRSYear', { year });
+      if (res.success) {
+        const map = {};
+        (res.data||[]).forEach(r => { map[r.report_month] = r.sprs_data || {}; });
+        prevData = {};
+        (res.prevYear||[]).forEach(r => { prevData[r.report_month] = r.sprs_data || {}; });
+        populateInputs(map);
+      }
+    } catch(e) { console.error('SPRS load error:', e); }
+    recalc();
+    updatePrev();
+  }
+
+  function populateInputs(map) {
+    SPEC.forEach(s => {
+      if (!s.key || s.t==='section' || s.t==='h' || s.t==='pct') return;
+      MOS.forEach(m => {
+        const d = map[m] || {};
+        if (s.t==='mf')  { sv(s.key+'_m_'+m, d[s.key+'_m']||0); sv(s.key+'_f_'+m, d[s.key+'_f']||0); }
+        else if (s.t==='rmt') {
+          sv(s.key+'_rv_'+m, d[s.key+'_rv']||0);
+          sv(s.key+'_mc_'+m, d[s.key+'_mc']||0);
+          sv(s.key+'_tov_'+m, d[s.key+'_tov']||0);
+        } else { sv(s.key+'_'+m, d[s.key]||0); }
+      });
+    });
+  }
+
+  function sv(id, val) { const e=document.getElementById(id); if(e) e.value=val; }
+
+  function updatePrev() {
+    SPEC.forEach(s => {
+      if (!s.key || s.t==='section' || s.t==='h' || s.t==='pct') return;
+      if (s.t === 'mf') {
+        let mt=0, ft=0;
+        MOS.forEach(m => { const d=prevData[m]||{}; mt+=parseInt(d[s.key+'_m']||0); ft+=parseInt(d[s.key+'_f']||0); });
+        st(s.key+'_m_prv', mt); st(s.key+'_f_prv', ft);
+        const mCur=parseInt(document.getElementById(s.key+'_m_tot')?.textContent||0);
+        const fCur=parseInt(document.getElementById(s.key+'_f_tot')?.textContent||0);
+        chgPct(s.key+'_m_chg', mCur, mt); chgPct(s.key+'_f_chg', fCur, ft);
+      }
+      if (s.t === 'rmt') {
+        ['rv','mc','tov'].forEach(sub => {
+          let tot=0; MOS.forEach(m => { tot+=parseInt((prevData[m]||{})[s.key+'_'+sub]||0); });
+          st(s.key+'_'+sub+'_prv', tot);
+          const cur=parseInt(document.getElementById(s.key+'_'+sub+'_tot')?.textContent||0);
+          chgPct(s.key+'_'+sub+'_chg', cur, tot);
+        });
+      }
+      if (s.t === 'single') {
+        let tot=0; MOS.forEach(m => { tot+=parseInt((prevData[m]||{})[s.key]||0); });
+        st(s.key+'_prv', tot);
+        const cur=parseInt(document.getElementById(s.key+'_tot')?.textContent||0);
+        chgPct(s.key+'_chg', cur, tot);
+      }
+      if (s.t === 'amount') {
+        let tot=0; MOS.forEach(m => { tot+=parseFloat((prevData[m]||{})[s.key]||0); });
+        st(s.key+'_prv', tot.toLocaleString('en-PH',{minimumFractionDigits:2}));
+      }
+    });
+  }
+
+  function loadTargets(year) {
+    const stored = JSON.parse(localStorage.getItem('sprs_tgt_'+year)||'{}');
+    SPEC.forEach(s => {
+      if (!s.key || s.t==='rmt'||s.t==='section'||s.t==='h'||s.t==='pct'||s.t==='amount') return;
+      const e=document.getElementById(s.key+'_tgt');
+      if (e && stored[s.key]!==undefined) e.value=stored[s.key];
+    });
+  }
+
+  function saveTargets(year) {
+    const t={};
+    SPEC.forEach(s => {
+      if (!s.key||s.t==='rmt'||s.t==='section'||s.t==='h'||s.t==='pct'||s.t==='amount') return;
+      const e=document.getElementById(s.key+'_tgt');
+      if (e && e.value!=='') t[s.key]=parseFloat(e.value)||0;
+    });
+    localStorage.setItem('sprs_tgt_'+year, JSON.stringify(t));
+  }
+
+  function collectData() {
+    return MOS.map(m => {
+      const d={};
+      SPEC.forEach(s => {
+        if (!s.key||s.t==='section'||s.t==='h'||s.t==='pct') return;
+        if (s.t==='mf')     { d[s.key+'_m']=nv(s.key+'_m_'+m); d[s.key+'_f']=nv(s.key+'_f_'+m); }
+        else if (s.t==='rmt') { d[s.key+'_rv']=nv(s.key+'_rv_'+m); d[s.key+'_mc']=nv(s.key+'_mc_'+m); d[s.key+'_tov']=nv(s.key+'_tov_'+m); }
+        else if (s.t==='amount') { d[s.key]=av(s.key+'_'+m); }
+        else { d[s.key]=nv(s.key+'_'+m); }
+      });
+      return { month: m, sprsData: d };
+    });
+  }
+
+  async function saveYear() {
+    const year = getYear();
+    saveTargets(year);
+    const status = document.getElementById('saveStatus');
+    status.textContent = 'Saving...';
+    try {
+      const res = await ipcRenderer.invoke('report:saveSPRSYear', {
+        year, months: collectData(), created_by: currentUser.username
+      });
+      if (res.success) { status.textContent = 'Saved successfully!'; setTimeout(()=>status.textContent='',3000); }
+      else { status.textContent = 'Error: ' + res.error; }
+    } catch(e) { status.textContent = 'Error: ' + e.message; }
+  }
+
+  // ── INIT ─────────────────────────────────────────────────────────
+  const _now = new Date();
+  document.getElementById('reportYear').value = _now.getFullYear();
+  document.getElementById('hd-cur').textContent = _now.getFullYear();
+  document.getElementById('hd-prv').textContent = _now.getFullYear()-1;
+  document.getElementById('printYear').textContent = _now.getFullYear();
+  buildTable();
+  syncTopWidth();
+  loadYear();
+</script>
+  <script src="../scripts/sidebar-toggle.js"></script>
+</body>
+</html>

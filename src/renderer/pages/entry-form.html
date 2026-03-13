@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Case Entry - MWPTD System</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    /* ── Form Hero Banner ──────────────────────────────────────────── */
+    .ef-hero {
+      background: linear-gradient(135deg, var(--primary-color) 0%, #2a5aa0 100%);
+      padding: 22px 28px;
+      display: flex; align-items: center; gap: 18px;
+      border-radius: 8px; margin-bottom: 20px;
+    }
+    .ef-hero-icon {
+      width: 54px; height: 54px; border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      border: 2px solid rgba(255,255,255,0.3);
+      color: #fff; font-size: 20px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .ef-hero-info h2 { font-size: 18px; font-weight: 800; color: #fff; margin: 0 0 4px; }
+    .ef-hero-info p  { font-size: 12px; color: rgba(255,255,255,0.65); margin: 0; }
+    /* ── Section headers ──────────────────────────────────────────── */
+    .ef-sec-hdr {
+      display: flex; align-items: center; gap: 10px;
+      background: linear-gradient(90deg, #f0f5ff 0%, #f8faff 100%);
+      padding: 10px 18px;
+      border-bottom: 1px solid #dce7f7;
+    }
+    .ef-sec-icon {
+      width: 26px; height: 26px; border-radius: 7px;
+      background: var(--primary-color); color: #fff; font-size: 11px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .ef-sec-title { font-size: 11.5px; font-weight: 800; color: var(--primary-color); text-transform: uppercase; letter-spacing: 0.5px; }
+    /* Override default card-header for entry form */
+    #entryForm .card > .card-header { display: none; }
+    #entryForm .card { border-top: none; }
+    /* ── Form action bar ──────────────────────────────────────────── */
+    .ef-actions {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .ef-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 22px; border-radius: 8px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      border: none; transition: background 0.15s, transform 0.1s;
+    }
+    .ef-btn:active { transform: scale(0.97); }
+    .ef-btn-save   { background: var(--primary-color); color: #fff; }
+    .ef-btn-save:hover   { background: #163270; }
+    .ef-btn-reset  { background: #f1f5f9; color: #4a6a9a; border: 1px solid #dde6f5; }
+    .ef-btn-reset:hover  { background: #e2e8f0; }
+    .ef-btn-cancel { background: transparent; color: #8aa0c0; border: 1px solid #dde6f5; }
+    .ef-btn-cancel:hover { background: #f5f7fc; color: #4a6a9a; }
+    /* nested conference sub-cards */
+    #entryForm .card .card > .card-header { display: block !important; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar no-print">
+    <div class="sidebar-brand">
+      <img src="../../../assets/dmw-seal.png" alt="DMW" onerror="this.style.display='none'">
+      <div class="brand-text">
+        <div class="brand-title">DMW &ndash; CARAGA</div>
+        <div class="brand-sub">MWPTD System</div>
+        <div class="brand-caption">Protection Division</div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Main</div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html"><i class="nav-icon fas fa-house"></i> Dashboard</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Case Management</div>
+      <nav class="sidebar-nav">
+        <a href="entry-form.html" class="active" onclick="sessionStorage.removeItem('editCaseId')"><i class="nav-icon fas fa-pen-to-square"></i> New Case Entry</a>
+        <a href="cases-list.html"><i class="nav-icon fas fa-clipboard-list"></i> All Cases</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Forms</div>
+      <nav class="sidebar-nav">
+        <a href="lad-form.html"><i class="nav-icon fas fa-file-lines"></i> LAD Form</a>
+        <a href="pre-employment-form.html"><i class="nav-icon fas fa-file-lines"></i> Pre-Employment</a>
+        <a href="post-employment-form.html"><i class="nav-icon fas fa-file-lines"></i> Post-Employment</a>
+        <a href="sena-form.html"><i class="nav-icon fas fa-file-lines"></i> SENA Form</a>
+        <a href="mediation-form.html"><i class="nav-icon fas fa-file-lines"></i> Mediation Form</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Reports</div>
+      <nav class="sidebar-nav">
+        <a href="sprs-report.html"><i class="nav-icon fas fa-file-lines"></i> SPRS Report</a>
+        <a href="statistics.html"><i class="nav-icon fas fa-file-lines"></i> Statistics</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Planner</div>
+      <nav class="sidebar-nav">
+        <a href="calendar.html"><i class="nav-icon fas fa-calendar-days"></i> Calendar &amp; Events</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Documents</div>
+      <nav class="sidebar-nav">
+        <a href="files.html"><i class="nav-icon fas fa-folder-open"></i> File Management</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">System</div>
+      <nav class="sidebar-nav">
+        <a href="users.html"><i class="nav-icon fas fa-users-gear"></i> User Management</a>
+        <a href="profile.html"><i class="nav-icon fas fa-circle-user"></i> My Profile</a>
+        <a href="help.html"><i class="nav-icon fas fa-circle-question"></i> Help</a>
+      </nav>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar" id="userAvatar">?</div>
+        <div>
+          <div class="sidebar-user-name" id="sidebarUserName">Loading...</div>
+          <div class="sidebar-user-role" id="sidebarUserRole"></div>
+        </div>
+      </div>
+      <nav class="sidebar-nav" style="padding:0;">
+        <button onclick="navigate('dashboard.html')" style="color:#aac8ff;">
+          <i class="nav-icon fas fa-arrow-left"></i> Back to Dashboard
+        </button>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- TOPBAR -->
+  <div class="topbar no-print">
+    <div class="topbar-title" id="pageTitle">New Case Entry</div>
+    <div class="topbar-actions">
+      <div class="topbar-user" id="userName">Loading...</div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <main class="page-content">
+    <div id="alert" class="hidden"></div>
+
+    <!-- Form Hero -->
+    <div class="ef-hero" id="formHero">
+      <div class="ef-hero-icon" id="heroIconWrap"><i class="fas fa-pen-to-square" id="heroIcon"></i></div>
+      <div class="ef-hero-info">
+        <h2 id="heroTitle">New Case Entry</h2>
+        <p id="heroSub">Fill in the required fields below to register a new case.</p>
+      </div>
+    </div>
+
+    <form id="entryForm" autocomplete="off">
+      <!-- Identification & Timing -->
+      <div class="card">
+        <div class="card-header">Identification &amp; Timing</div>
+        <div class="ef-sec-hdr">
+          <div class="ef-sec-icon"><i class="fas fa-id-card"></i></div>
+          <span class="ef-sec-title">Identification &amp; Timing</span>
+        </div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group" id="groupSeadNo">
+              <label for="sead_no">SEAD No.</label>
+              <input type="text" id="sead_no" name="sead_no">
+            </div>
+            <div class="form-group">
+              <label for="entry_date" class="required">Date</label>
+              <input type="date" id="entry_date" name="entry_date" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="time_in">Time In</label>
+              <input type="time" id="time_in" name="time_in">
+            </div>
+            <div class="form-group">
+              <label for="time_out">Time Out</label>
+              <input type="time" id="time_out" name="time_out">
+            </div>
+            <div class="form-group">
+              <label for="timing_tpct">TPCT (minutes)</label>
+              <input type="number" id="timing_tpct" name="timing_tpct" min="0" placeholder="Auto-calculated">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Client Information -->
+      <div class="card">
+        <div class="card-header">Client Information</div>
+        <div class="ef-sec-hdr">
+          <div class="ef-sec-icon"><i class="fas fa-user"></i></div>
+          <span class="ef-sec-title">Client Information</span>
+        </div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="first_name" class="required">First Name</label>
+              <input type="text" id="first_name" name="first_name" required>
+            </div>
+            <div class="form-group">
+              <label for="middle_name">Middle Name</label>
+              <input type="text" id="middle_name" name="middle_name">
+            </div>
+            <div class="form-group">
+              <label for="surname" class="required">Surname</label>
+              <input type="text" id="surname" name="surname" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="age">Age</label>
+              <input type="number" id="age" name="age" min="18" max="100">
+            </div>
+            <div class="form-group">
+              <label for="sex" class="required">Sex</label>
+              <select id="sex" name="sex" required>
+                <option value="">Select...</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="sector">Sector</label>
+              <select id="sector" name="sector">
+                <option value="">Select...</option>
+                <option value="Solo Parent">Solo Parent</option>
+                <option value="IP">Indigenous People (IP)</option>
+                <option value="Senior Citizen">Senior Citizen</option>
+                <option value="PWD">Person with Disability (PWD)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Location -->
+      <div class="card">
+        <div class="card-header">Location</div>
+        <div class="ef-sec-hdr">
+          <div class="ef-sec-icon"><i class="fas fa-map-marker-alt"></i></div>
+          <span class="ef-sec-title">Location</span>
+        </div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="province">Province</label>
+              <input type="text" id="province" name="province">
+            </div>
+            <div class="form-group">
+              <label for="municipality">Municipality</label>
+              <input type="text" id="municipality" name="municipality">
+            </div>
+            <div class="form-group">
+              <label for="barangay">Barangay</label>
+              <input type="text" id="barangay" name="barangay">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Information -->
+      <div class="card" id="cardContact">
+        <div class="card-header">Contact Information</div>
+        <div class="ef-sec-hdr">
+          <div class="ef-sec-icon"><i class="fas fa-phone"></i></div>
+          <span class="ef-sec-title">Contact Information</span>
+        </div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="contact_number">Contact Number</label>
+              <input type="tel" id="contact_number" name="contact_number" placeholder="09123456789">
+            </div>
+            <div class="form-group">
+              <label for="email">Email Address</label>
+              <input type="email" id="email" name="email">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Legal Assistance Form -->
+      <div class="card" id="cardLegal">
+        <div class="card-header">LEGAL ASSISTANCE FORM</div>
+        <div class="ef-sec-hdr">
+          <div class="ef-sec-icon"><i class="fas fa-folder-open"></i></div>
+          <span class="ef-sec-title">Legal Assistance Form</span>
+        </div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="action_taken" class="required">Action Taken</label>
+              <select id="action_taken" name="action_taken" required>
+                <option value="">Select...</option>
+                <option value="FOR CONCILIATION">For Conciliation</option>
+                <option value="FOR COUNSELING">For Counseling</option>
+                <option value="ADVICE GIVEN">Advice Given</option>
+                <option value="FOR DOCKETING">For Docketing</option>
+                <option value="REFERRED">Referred</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="lb_sb">Landbased / Seabased</label>
+              <select id="lb_sb" name="lb_sb">
+                <option value="">Select...</option>
+                <option value="Landbased">Landbased</option>
+                <option value="Seabased">Seabased</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="post_pre" class="required">Post / Pre Employment</label>
+              <select id="post_pre" name="post_pre" required>
+                <option value="">Select...</option>
+                <option value="POST">Post-Employment</option>
+                <option value="PRE">Pre-Employment</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="class_time_in">Time In (Classification)</label>
+              <input type="time" id="class_time_in" name="class_time_in">
+            </div>
+            <div class="form-group">
+              <label for="class_time_out">Time Out (Classification)</label>
+              <input type="time" id="class_time_out" name="class_time_out">
+            </div>
+            <div class="form-group">
+              <label for="tpct">TPCT (minutes)</label>
+              <input type="number" id="tpct" name="tpct" min="0" placeholder="Auto-calculated">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="administrative_type">Administrative</label>
+              <select id="administrative_type" name="administrative_type">
+                <option value="">-- None --</option>
+                <option value="RECRUITMENT VIOLATION">RECRUITMENT VIOLATION</option>
+                <option value="MONEY CLAIMS">MONEY CLAIMS</option>
+                <option value="DAW">DAW</option>
+                <option value="DAE">DAE</option>
+                <option value="TRANSFER OF VEHICLE">TRANSFER OF VEHICLE</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="criminal_type">Criminal</label>
+              <select id="criminal_type" name="criminal_type">
+                <option value="">-- None --</option>
+                <option value="IR">IR</option>
+                <option value="TIP">TIP</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="welfare_type">Welfare</label>
+              <select id="welfare_type" name="welfare_type">
+                <option value="">-- None --</option>
+                <option value="REPATRIATION">REPATRIATION</option>
+                <option value="NON SUPPORT">NON SUPPORT</option>
+                <option value="OTHERS">OTHERS</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="interviewer" class="required">Interviewer</label>
+              <select id="interviewer" name="interviewer" required>
+                <option value="">-- Select Interviewer --</option>
+                <option value="CHERRYL C. OCULAM">CHERRYL C. OCULAM</option>
+                <option value="APPLE MAE C. TANDOY">APPLE MAE C. TANDOY</option>
+                <option value="CHRIS ANN M. CABODBOD">CHRIS ANN M. CABODBOD</option>
+                <option value="AL S. POLINAR">AL S. POLINAR</option>
+                <option value="RAY ANGELO A. SAJOR">RAY ANGELO A. SAJOR</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="claims_issue" class="required">Claims / Issue</label>
+            <textarea id="claims_issue" name="claims_issue" rows="4" required></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Employment Details -->
+      <div class="card" id="cardEmployment">
+        <div class="card-header">Employment Details</div>
+        <div class="ef-sec-hdr">
+          <div class="ef-sec-icon"><i class="fas fa-briefcase"></i></div>
+          <span class="ef-sec-title">Employment Details</span>
+        </div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="position">Position</label>
+              <input type="text" id="position" name="position">
+            </div>
+            <div class="form-group">
+              <label for="jobsite">Jobsite / Country</label>
+              <input type="text" id="jobsite" name="jobsite">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="philippine_recruitment_agency">Philippine Recruitment Agency</label>
+            <input type="text" id="philippine_recruitment_agency" name="philippine_recruitment_agency">
+          </div>
+        </div>
+      </div>
+
+      <!-- ADR Referral Information -->
+      <div class="card" id="cardADR">
+        <div class="card-header">ADR Referral Information</div>
+        <div class="ef-sec-hdr">
+          <div class="ef-sec-icon"><i class="fas fa-handshake"></i></div>
+          <span class="ef-sec-title">ADR Referral Information</span>
+        </div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="date_referred_adr">Date Referred to ADR</label>
+              <input type="date" id="date_referred_adr" name="date_referred_adr">
+            </div>
+            <div class="form-group">
+              <label for="time_referred_adr">Time Referred to ADR</label>
+              <input type="time" id="time_referred_adr" name="time_referred_adr">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="date_noc_sent">Date NOC Sent</label>
+              <input type="date" id="date_noc_sent" name="date_noc_sent">
+            </div>
+            <div class="form-group">
+              <label for="time_noc_sent">Time NOC Sent</label>
+              <input type="time" id="time_noc_sent" name="time_noc_sent">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Conference Schedule -->
+      <div class="card" id="cardConference">
+        <div class="card-header">Conference Schedule</div>
+        <div class="ef-sec-hdr">
+          <div class="ef-sec-icon"><i class="fas fa-calendar-days"></i></div>
+          <span class="ef-sec-title">Conference Schedule</span>
+        </div>
+        <div class="card-body">
+          <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">Record scheduled conciliation/mediation conferences.</p>
+
+          <div class="card" style="margin-bottom:12px; border:1px solid var(--border-color);">
+            <div class="card-header" style="font-size:13px; padding:8px 16px;">1st Conference</div>
+            <div class="card-body" style="padding:12px 16px;">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="first_conference_date">Date</label>
+                  <input type="date" id="first_conference_date" name="first_conference_date">
+                </div>
+                <div class="form-group">
+                  <label for="first_conference_time">Time</label>
+                  <input type="time" id="first_conference_time" name="first_conference_time">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="first_conference_remarks">Remarks</label>
+                <input type="text" id="first_conference_remarks" name="first_conference_remarks" placeholder="e.g. Appeared, Reset, No appearance...">
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:12px; border:1px solid var(--border-color);">
+            <div class="card-header" style="font-size:13px; padding:8px 16px;">2nd Conference</div>
+            <div class="card-body" style="padding:12px 16px;">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="second_conference_date">Date</label>
+                  <input type="date" id="second_conference_date" name="second_conference_date">
+                </div>
+                <div class="form-group">
+                  <label for="second_conference_time">Time</label>
+                  <input type="time" id="second_conference_time" name="second_conference_time">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="second_conference_remarks">Remarks</label>
+                <input type="text" id="second_conference_remarks" name="second_conference_remarks" placeholder="e.g. Appeared, Reset, No appearance...">
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="border:1px solid var(--border-color);">
+            <div class="card-header" style="font-size:13px; padding:8px 16px;">3rd Conference</div>
+            <div class="card-body" style="padding:12px 16px;">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="third_conference_date">Date</label>
+                  <input type="date" id="third_conference_date" name="third_conference_date">
+                </div>
+                <div class="form-group">
+                  <label for="third_conference_time">Time</label>
+                  <input type="time" id="third_conference_time" name="third_conference_time">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="third_conference_remarks">Remarks</label>
+                <input type="text" id="third_conference_remarks" name="third_conference_remarks" placeholder="e.g. Appeared, Reset, No appearance...">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Case Disposition -->
+      <div class="card" id="cardDisposition">
+        <div class="card-header">Case Disposition</div>
+        <div class="ef-sec-hdr">
+          <div class="ef-sec-icon"><i class="fas fa-gavel"></i></div>
+          <span class="ef-sec-title">Case Disposition</span>
+        </div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="disposition">Disposition</label>
+              <select id="disposition" name="disposition">
+                <option value="">Select...</option>
+                <option value="SETTLED">Settled</option>
+                <option value="AMICABLY SETTLED">Amicably Settled</option>
+                <option value="WITHDRAWN">Withdrawn</option>
+                <option value="REFERRED TO NLRC">Referred to NLRC</option>
+                <option value="REFERRED TO POEA">Referred to POEA</option>
+                <option value="REFERRED TO OWWA">Referred to OWWA</option>
+                <option value="REFERRED TO OTHER AGENCY">Referred to Other Agency</option>
+                <option value="DISMISSED">Dismissed</option>
+                <option value="FOR HEARING">For Hearing</option>
+                <option value="ON-GOING">On-going</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="conciliator">Conciliator</label>
+              <select id="conciliator" name="conciliator">
+                <option value="">-- Select Conciliator --</option>
+                <option value="CHERRYL C. OCULAM">CHERRYL C. OCULAM</option>
+                <option value="APPLE MAE C. TANDOY">APPLE MAE C. TANDOY</option>
+                <option value="CHRIS ANN M. CABODBOD">CHRIS ANN M. CABODBOD</option>
+                <option value="AL S. POLINAR">AL S. POLINAR</option>
+                <option value="RAY ANGELO A. SAJOR">RAY ANGELO A. SAJOR</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="settlement_amount">Settlement Amount (&#8369;)</label>
+              <input type="number" id="settlement_amount" name="settlement_amount" min="0" step="0.01" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label for="date_settled">Date Settled</label>
+              <input type="date" id="date_settled" name="date_settled">
+            </div>
+            <div class="form-group">
+              <label for="total_days_resolved">Total Days Resolved</label>
+              <input type="number" id="total_days_resolved" name="total_days_resolved" min="0">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="tpct">Time Per Client (minutes)</label>
+              <input type="number" id="tpct" name="tpct" min="0" placeholder="Auto-calculated or enter manually">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="card">
+        <div class="card-header">Actions</div>
+        <div class="ef-sec-hdr">
+          <div class="ef-sec-icon"><i class="fas fa-check-circle"></i></div>
+          <span class="ef-sec-title">Save &amp; Actions</span>
+        </div>
+        <div class="card-body">
+          <div class="ef-actions">
+            <button type="submit" class="ef-btn ef-btn-save"><i class="fas fa-save"></i> Save Case Entry</button>
+            <button type="button" class="ef-btn ef-btn-reset" onclick="resetForm()"><i class="fas fa-undo"></i> Reset Form</button>
+            <button type="button" class="ef-btn ef-btn-cancel" onclick="navigate('dashboard.html')"><i class="fas fa-times"></i> Cancel</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </main>
+</div>
+
+  <script>
+    const { ipcRenderer } = require('electron');
+
+    // Check authentication
+    const currentUser = JSON.parse(sessionStorage.getItem('currentUser') || 'null');
+    if (!currentUser) window.location.href = 'login.html';
+
+    document.getElementById('userName').textContent = currentUser.full_name;
+    document.getElementById('sidebarUserName').textContent = currentUser.full_name;
+    document.getElementById('sidebarUserRole').textContent = currentUser.role.toUpperCase();
+    document.getElementById('userAvatar').textContent = currentUser.full_name.charAt(0).toUpperCase();
+
+    // ── Role-based form setup ──────────────────────────────────────────────────
+    function setupFormForRole() {
+      const role = currentUser.role;
+      if (role === 'frontline') {
+        // --- Frontline: show only intake fields ---
+        document.getElementById('pageTitle').textContent = 'New Frontline Intake';
+        document.title = 'New Frontline Intake - MWPTD System';
+        document.getElementById('heroTitle').textContent = 'New Frontline Intake';
+        document.getElementById('heroSub').textContent = 'Fill in client identification and timing details.';
+        document.getElementById('heroIcon').className = 'fas fa-paper-plane';
+
+        // Hide SEAD No. (not part of frontline intake)
+        document.getElementById('groupSeadNo').style.display = 'none';
+
+        // Hide sections not filled by frontline
+        ['cardContact','cardLegal','cardEmployment','cardADR','cardConference','cardDisposition']
+          .forEach(id => { document.getElementById(id).style.display = 'none'; });
+
+        // Remove required from fields frontline won't see
+        ['action_taken','post_pre','claims_issue','interviewer','sex'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) { el.removeAttribute('required'); el.closest('.form-group')?.querySelector('label')?.classList.remove('required'); }
+        });
+
+        // Update submit button
+        document.querySelector('button[type="submit"]').innerHTML = '<i class="fas fa-paper-plane"></i> Submit Intake';
+
+      } else {
+        // --- Admin / Conciliator: show all sections (default) ---
+        // Check if this is a frontline-submitted (action_taken empty) case being continued
+        // The banner is added dynamically in populateFormForEdit when action_taken is blank
+      }
+    }
+    setupFormForRole();
+    const interviewerSelect = document.getElementById('interviewer');
+    const matchingOption = Array.from(interviewerSelect.options).find(o => o.value === currentUser.full_name.toUpperCase());
+    if (matchingOption) { interviewerSelect.value = matchingOption.value; }
+
+    // Edit mode: check if editing an existing case
+    const editCaseId = sessionStorage.getItem('editCaseId');
+    let isEditMode = !!editCaseId;
+    let editingCaseDbId = null;
+
+    if (isEditMode) {
+      document.getElementById('heroTitle').textContent = 'Edit Case Entry';
+      document.getElementById('heroSub').textContent = 'Update the case details below and click Save.';
+      document.getElementById('heroIcon').className = 'fas fa-pen';
+    }
+
+    // Navigation
+    function navigate(page) {
+      // Always clear editCaseId when navigating away so New Case Entry starts fresh
+      sessionStorage.removeItem('editCaseId');
+      window.location.href = page;
+    }
+
+    // Initialize form
+    async function initForm() {
+      if (isEditMode) {
+        // Load existing case
+        document.getElementById('pageTitle').textContent = 'Edit Case Entry';
+        document.querySelector('button[type="submit"]').innerHTML = '<i class="fas fa-save"></i> Update Case Entry';
+        try {
+          const result = await ipcRenderer.invoke('case:getById', parseInt(editCaseId));
+          if (result.success && result.data) {
+            populateFormForEdit(result.data);
+            // If this is a frontline-submitted case being continued by admin/conciliator
+            if (!result.data.action_taken && currentUser.role !== 'frontline') {
+              const alert = document.getElementById('alert');
+              alert.className = 'alert alert-info';
+              alert.innerHTML = '<i class="fas fa-circle-info"></i> <strong>Frontline Intake – Pending Completion.</strong> This case was submitted by frontline staff. Please fill in the Legal Assistance and other details, then click <strong>Update Case Entry</strong>.';
+              alert.classList.remove('hidden');
+            }
+          } else {
+            showAlert('Could not load case data for editing.', 'error');
+          }
+        } catch (err) {
+          showAlert('Error loading case: ' + err.message, 'error');
+        }
+      } else {
+        // New case mode
+        document.getElementById('entry_date').valueAsDate = new Date();
+        const now = new Date();
+        document.getElementById('time_in').value = now.toTimeString().substring(0, 5);
+      }
+    }
+
+    // Safely format a date value from the DB (Date object or YYYY-MM-DD string) to YYYY-MM-DD
+    function toDateInputValue(val) {
+      if (!val) return '';
+      // pg returns DATE columns as 'YYYY-MM-DD' strings — use directly to avoid timezone shifting
+      if (typeof val === 'string' && /^\d{4}-\d{2}-\d{2}/.test(val)) {
+        return val.substring(0, 10);
+      }
+      // If it's a Date object, use LOCAL date methods (not UTC) so midnight UTC+8 doesn't roll back a day
+      const d = (val instanceof Date) ? val : new Date(val);
+      if (isNaN(d)) return '';
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function populateFormForEdit(c) {
+      editingCaseDbId = c.id;
+      const dateFields = ['entry_date','date_referred_adr','date_noc_sent',
+        'first_conference_date','second_conference_date','third_conference_date',
+        'date_settled'];
+      const fields = [
+        'sead_no','entry_date','time_in','time_out','timing_tpct','interviewer',
+        'first_name','middle_name','surname','age','sex','sector',
+        'province','municipality','barangay','contact_number','email',
+        'action_taken','lb_sb','post_pre','class_time_in','class_time_out','claims_issue',
+        'position','jobsite','philippine_recruitment_agency',
+        // ADR
+        'date_referred_adr','time_referred_adr','date_noc_sent','time_noc_sent',
+        // Conferences
+        'first_conference_date','first_conference_time','first_conference_remarks',
+        'second_conference_date','second_conference_time','second_conference_remarks',
+        'third_conference_date','third_conference_time','third_conference_remarks',
+        // Disposition
+        'disposition','conciliator','settlement_amount','date_settled',
+        'total_days_resolved','tpct',
+        'administrative_type','criminal_type','welfare_type'
+      ];
+      fields.forEach(f => {
+        const el = document.getElementById(f);
+        if (!el) return;
+        if (dateFields.includes(f) && c[f]) {
+          // pg returns DATE columns as JS Date objects — extract YYYY-MM-DD via UTC methods
+          el.value = toDateInputValue(c[f]);
+        } else {
+          el.value = c[f] !== null && c[f] !== undefined ? c[f] : '';
+        }
+      });
+    }
+
+    // Show alert
+    function showAlert(message, type = 'success') {
+      const alertDiv = document.getElementById('alert');
+      alertDiv.className = `alert alert-${type}`;
+      alertDiv.textContent = message;
+      alertDiv.classList.remove('hidden');
+      
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      
+      setTimeout(() => {
+        alertDiv.classList.add('hidden');
+      }, 5000);
+    }
+
+    // Reset form
+    function resetForm() {
+      if (isEditMode) return; // Don't reset in edit mode
+      if (confirm('Are you sure you want to reset the form? All data will be lost.')) {
+        document.getElementById('entryForm').reset();
+        initForm();
+      }
+    }
+
+    // Prevent Enter key from submitting the form (only the Save/Update button should save)
+    document.getElementById('entryForm').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA' && e.target.type !== 'submit') {
+        e.preventDefault();
+      }
+    });
+
+    // Handle form submission
+    document.getElementById('entryForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const formData = new FormData(e.target);
+      const caseData = {};
+      
+      formData.forEach((value, key) => {
+        caseData[key] = value || null;
+      });
+
+      // Derive boolean nature flags from dropdowns
+      caseData.is_administrative = !!caseData.administrative_type;
+      caseData.is_criminal = !!caseData.criminal_type;
+      caseData.is_welfare = !!caseData.welfare_type;
+      caseData.is_money_claims = caseData.administrative_type === 'MONEY CLAIMS';
+
+      // Auto-calculate timing_tpct from time_in / time_out if not manually set
+      if (!caseData.timing_tpct && caseData.time_in && caseData.time_out) {
+        const [inH, inM] = caseData.time_in.split(':').map(Number);
+        const [outH, outM] = caseData.time_out.split(':').map(Number);
+        const diff = (outH * 60 + outM) - (inH * 60 + inM);
+        if (diff > 0) caseData.timing_tpct = diff;
+      }
+      // Auto-calculate tpct from class_time_in / class_time_out if not manually set
+      if (!caseData.tpct && caseData.class_time_in && caseData.class_time_out) {
+        const [inH, inM] = caseData.class_time_in.split(':').map(Number);
+        const [outH, outM] = caseData.class_time_out.split(':').map(Number);
+        const diff = (outH * 60 + outM) - (inH * 60 + inM);
+        if (diff > 0) caseData.tpct = diff;
+      }
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Saving...';
+
+      try {
+        let result;
+        if (isEditMode && editingCaseDbId) {
+          caseData.updated_by = currentUser.username;
+          result = await ipcRenderer.invoke('case:update', { id: editingCaseDbId, caseData });
+        } else {
+          caseData.created_by = currentUser.username;
+          result = await ipcRenderer.invoke('case:create', caseData);
+        }
+        
+        if (result.success) {
+          if (isEditMode) {
+            showAlert('Case updated successfully!', 'success');
+            sessionStorage.removeItem('editCaseId');
+            setTimeout(() => navigate('cases-list.html'), 1500);
+          } else {
+            showAlert('Case entry saved successfully! Case #' + result.data.id, 'success');
+            // Push notification for bell indicator
+            try {
+              const NOTIF_KEY = 'mwptd_notifications';
+              const notifs = JSON.parse(localStorage.getItem(NOTIF_KEY) || '[]');
+              notifs.push({
+                caseId: result.data.id,
+                name: (caseData.surname || caseData.first_name || '').toUpperCase(),
+                by: currentUser ? currentUser.username : '',
+                timestamp: Date.now(),
+                read: false
+              });
+              // keep last 50
+              if (notifs.length > 50) notifs.splice(0, notifs.length - 50);
+              localStorage.setItem(NOTIF_KEY, JSON.stringify(notifs));
+            } catch(e) {}
+            setTimeout(() => {
+              document.getElementById('entryForm').reset();
+              initForm();
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = '<i class="fas fa-save"></i> Save Case Entry';
+            }, 2000);
+          }
+        } else {
+          showAlert('Error saving case: ' + result.error, 'error');
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = isEditMode ? '<i class="fas fa-save"></i> Update Case Entry' : '<i class="fas fa-save"></i> Save Case Entry';
+        }
+      } catch (error) {
+        console.error('Error saving case:', error);
+        showAlert('An error occurred. Please try again.', 'error');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = isEditMode ? '<i class="fas fa-save"></i> Update Case Entry' : '<i class="fas fa-save"></i> Save Case Entry';
+      }
+    });
+
+    // Initialize form on load
+    initForm();
+  </script>
+  <script src="../scripts/sidebar-toggle.js"></script>
+</body>
+</html>
+
+

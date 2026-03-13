@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Case Details - MWPTD System</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    /* ── Hero Card ──────────────────────────────────────── */
+    .cd-hero {
+      background: linear-gradient(135deg, var(--primary-color) 0%, #2a5aa0 100%);
+      padding: 26px 28px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 16px;
+    }
+    .cd-hero-left { display: flex; align-items: center; gap: 18px; flex: 1; min-width: 0; }
+    .cd-avatar {
+      width: 66px; height: 66px; border-radius: 50%;
+      background: rgba(255,255,255,0.18);
+      border: 2.5px solid rgba(255,255,255,0.35);
+      color: #fff; font-size: 22px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; text-transform: uppercase; letter-spacing: -1px;
+    }
+    .cd-hero-info h2 { font-size: 19px; font-weight: 800; color: #fff; margin: 0 0 8px; letter-spacing: 0.2px; }
+    .cd-badges { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 5px; }
+    .cd-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: 20px;
+      font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .cd-badge-case { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+    .cd-badge-date { background: rgba(200,164,74,0.22); color: #f5d97a; border: 1px solid rgba(200,164,74,0.38); }
+    .cd-hero-sub  { font-size: 12px; color: rgba(255,255,255,0.6); margin: 0; }
+    .cd-edit-btn {
+      background: rgba(255,255,255,0.16); color: #fff;
+      border: 1px solid rgba(255,255,255,0.32); border-radius: 20px;
+      padding: 8px 20px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      white-space: nowrap; transition: background 0.15s, border-color 0.15s;
+    }
+    .cd-edit-btn:hover { background: rgba(255,255,255,0.28); border-color: rgba(255,255,255,0.5); }
+    /* ── Section Cards ──────────────────────────────────── */
+    .cd-section {
+      border: 1px solid #e4eaf5; border-radius: 8px;
+      background: #fff; overflow: hidden;
+      box-shadow: 0 1px 5px rgba(26,58,107,0.06);
+      margin-bottom: 20px;
+    }
+    .cd-sec-hdr {
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 18px;
+      background: linear-gradient(90deg, #f0f5ff 0%, #f8faff 100%);
+      border-bottom: 1px solid #dce7f7;
+    }
+    .cd-sec-icon {
+      width: 26px; height: 26px; border-radius: 7px;
+      background: var(--primary-color); color: #fff; font-size: 11px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .cd-sec-title { font-size: 11.5px; font-weight: 800; color: var(--primary-color); text-transform: uppercase; letter-spacing: 0.5px; }
+    .cd-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px 24px; padding: 20px 22px; }
+    .detail-label { font-size: 10.5px; font-weight: 700; color: #8aa0c0; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .detail-value { font-size: 13.5px; font-weight: 600; color: #1a2a4a; line-height: 1.4; }
+    .detail-cell  {}
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar no-print">
+    <div class="sidebar-brand">
+      <img src="../../../assets/dmw-seal.png" alt="DMW" onerror="this.style.display='none'">
+      <div class="brand-text">
+        <div class="brand-title">DMW &ndash; CARAGA</div>
+        <div class="brand-sub">MWPTD System</div>
+        <div class="brand-caption">Protection Division</div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Main</div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html"><i class="nav-icon fas fa-house"></i> Dashboard</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Case Management</div>
+      <nav class="sidebar-nav">
+        <a href="entry-form.html" onclick="sessionStorage.removeItem('editCaseId')"><i class="nav-icon fas fa-pen-to-square"></i> New Case Entry</a>
+        <a href="cases-list.html" class="active"><i class="nav-icon fas fa-clipboard-list"></i> All Cases</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Forms</div>
+      <nav class="sidebar-nav">
+        <a href="lad-form.html"><i class="nav-icon fas fa-file-lines"></i> LAD Form</a>
+        <a href="pre-employment-form.html"><i class="nav-icon fas fa-file-lines"></i> Pre-Employment</a>
+        <a href="post-employment-form.html"><i class="nav-icon fas fa-file-lines"></i> Post-Employment</a>
+        <a href="sena-form.html"><i class="nav-icon fas fa-file-lines"></i> SENA Form</a>
+        <a href="mediation-form.html"><i class="nav-icon fas fa-scale-balanced"></i> Mediation Form</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Reports</div>
+      <nav class="sidebar-nav">
+        <a href="sprs-report.html"><i class="nav-icon fas fa-file-lines"></i> SPRS Report</a>
+        <a href="statistics.html"><i class="nav-icon fas fa-file-lines"></i> Statistics</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Planner</div>
+      <nav class="sidebar-nav">
+        <a href="calendar.html"><i class="nav-icon fas fa-calendar-days"></i> Calendar &amp; Events</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Documents</div>
+      <nav class="sidebar-nav">
+        <a href="files.html"><i class="nav-icon fas fa-folder-open"></i> File Management</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">System</div>
+      <nav class="sidebar-nav">
+        <a href="users.html"><i class="nav-icon fas fa-users-gear"></i> User Management</a>
+        <a href="profile.html"><i class="nav-icon fas fa-circle-user"></i> My Profile</a>
+        <a href="help.html"><i class="nav-icon fas fa-circle-question"></i> Help</a>
+        <a href="#" onclick="logout()"><i class="nav-icon fas fa-right-from-bracket"></i> Logout</a>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- TOPBAR -->
+  <div class="topbar no-print">
+    <div class="topbar-title">Case Details</div>
+    <div class="topbar-actions">
+      <button class="btn btn-outline btn-sm" onclick="navigate('cases-list.html')">&#8592; Back</button>
+      <button class="btn btn-primary btn-sm" onclick="window.print()"><i class="fas fa-print"></i> Print</button>
+      <div class="topbar-user" id="userName">Loading...</div>
+    </div>
+  </div>
+
+  <!-- PAGE CONTENT -->
+  <main class="page-content">
+    <div class="container">
+      <div id="alert" class="hidden"></div>
+
+      <!-- Case Header -->
+      <div class="card" style="padding:0; overflow:hidden; border-top:3px solid var(--primary-color);">
+        <div class="cd-hero">
+          <div class="cd-hero-left">
+            <div class="cd-avatar" id="heroAvatar">?</div>
+            <div class="cd-hero-info">
+              <h2 id="caseTitle">Loading...</h2>
+              <div class="cd-badges">
+                <span class="cd-badge cd-badge-case" id="caseBadge"><i class="fas fa-hashtag" style="font-size:9px;opacity:0.75;"></i> &ndash;</span>
+                <span class="cd-badge cd-badge-date" id="dateBadge" style="display:none;"><i class="fas fa-calendar-days" style="font-size:9px;"></i> &ndash;</span>
+              </div>
+              <p class="cd-hero-sub" id="caseSub"></p>
+            </div>
+          </div>
+          <div class="no-print">
+            <button class="cd-edit-btn" onclick="editCase()"><i class="fas fa-pen"></i> Edit Case</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Identification & Timing -->
+      <div class="cd-section">
+        <div class="cd-sec-hdr">
+          <div class="cd-sec-icon"><i class="fas fa-id-card"></i></div>
+          <span class="cd-sec-title">Identification &amp; Timing</span>
+        </div>
+        <div class="cd-grid">
+          <div class="detail-cell"><div class="detail-label">SEAD No.</div><div class="detail-value" id="f_sead_no">-</div></div>
+          <div class="detail-cell"><div class="detail-label">Date</div><div class="detail-value" id="f_entry_date">-</div></div>
+          <div class="detail-cell"><div class="detail-label">Time In</div><div class="detail-value" id="f_time_in">-</div></div>
+          <div class="detail-cell"><div class="detail-label">Time Out</div><div class="detail-value" id="f_time_out">-</div></div>
+          <div class="detail-cell"><div class="detail-label">TPCT (min)</div><div class="detail-value" id="f_tpct">-</div></div>
+          <div class="detail-cell"><div class="detail-label">Interviewer</div><div class="detail-value" id="f_interviewer">-</div></div>
+        </div>
+      </div>
+
+      <!-- Client Information -->
+      <div class="cd-section">
+        <div class="cd-sec-hdr">
+          <div class="cd-sec-icon"><i class="fas fa-user"></i></div>
+          <span class="cd-sec-title">Client Information</span>
+        </div>
+        <div class="cd-grid">
+          <div class="detail-cell"><div class="detail-label">Full Name</div><div class="detail-value" id="f_fullname">-</div></div>
+          <div class="detail-cell"><div class="detail-label">Age</div><div class="detail-value" id="f_age">-</div></div>
+          <div class="detail-cell"><div class="detail-label">Sex</div><div class="detail-value" id="f_sex">-</div></div>
+          <div class="detail-cell"><div class="detail-label">Sector</div><div class="detail-value" id="f_sector">-</div></div>
+          <div class="detail-cell"><div class="detail-label">Contact No.</div><div class="detail-value" id="f_contact_number">-</div></div>
+          <div class="detail-cell"><div class="detail-label">Email</div><div class="detail-value" id="f_email">-</div></div>
+          <div class="detail-cell"><div class="detail-label">Province</div><div class="detail-value" id="f_province">-</div></div>
+          <div class="detail-cell"><div class="detail-label">Municipality</div><div class="detail-value" id="f_municipality">-</div></div>
+          <div class="detail-cell"><div class="detail-label">Barangay</div><div class="detail-value" id="f_barangay">-</div></div>
+        </div>
+      </div>
+
+      <!-- Case Classification -->
+      <div class="cd-section">
+        <div class="cd-sec-hdr">
+          <div class="cd-sec-icon"><i class="fas fa-folder-open"></i></div>
+          <span class="cd-sec-title">Case Classification</span>
+        </div>
+        <div class="cd-grid">
+          <div class="detail-cell"><div class="detail-label">Action Taken</div><div class="detail-value" id="f_action_taken">-</div></div>
+          <div class="detail-cell"><div class="detail-label">Landbased / Seabased</div><div class="detail-value" id="f_lb_<b">-</div></div>
+          <div class="detail-cell"><div class="detail-label">Post / Pre Employment</div><div class="detail-value" id="f_post_pre">-</div></div>
+          <div class="detail-cell"><div class="detail-label">Time In</div><div class="detail-value" id="f_class_time_in">-</div></div>
+          <div class="detail-cell"><div class="detail-label">Time Out</div><div class="detail-value" id="f_class_time_out">-</div></div>
+          <div class="detail-cell"><div class="detail-label">TPCT (min)</div><div class="detail-value" id="f_class_tpct">-</div></div>
+          <div class="detail-cell"><div class="detail-label">Nature of Case</div><div class="detail-value" id="f_nature">-</div></div>
+          <div class="detail-cell"><div class="detail-label">Claims / Issue</div><div class="detail-value" id="f_claims_issue">-</div></div>
+        </div>
+      </div>
+
+      <!-- Employment Details -->
+      <div class="cd-section">
+        <div class="cd-sec-hdr">
+          <div class="cd-sec-icon"><i class="fas fa-briefcase"></i></div>
+          <span class="cd-sec-title">Employment Details</span>
+        </div>
+        <div class="cd-grid">
+          <div class="detail-cell"><div class="detail-label">Position</div><div class="detail-value" id="f_position">-</div></div>
+          <div class="detail-cell"><div class="detail-label">Jobsite (Country)</div><div class="detail-value" id="f_jobsite">-</div></div>
+          <div class="detail-cell"><div class="detail-label">Recruitment Agency</div><div class="detail-value" id="f_agency">-</div></div>
+        </div>
+      </div>
+
+      <!-- ADR Information -->
+      <div class="cd-section">
+        <div class="cd-sec-hdr">
+          <div class="cd-sec-icon"><i class="fas fa-handshake"></i></div>
+          <span class="cd-sec-title">ADR Information</span>
+        </div>
+        <div class="cd-grid">
+          <div class="detail-cell"><div class="detail-label">Date Referred to ADR</div><div class="detail-value" id="f_date_adr">-</div></div>
+          <div class="detail-cell"><div class="detail-label">Date NOC Sent</div><div class="detail-value" id="f_date_noc">-</div></div>
+          <div></div>
+          <div class="detail-cell"><div class="detail-label">1st Conference Date</div><div class="detail-value" id="f_conf1_date">-</div></div>
+          <div class="detail-cell"><div class="detail-label">1st Conference Remarks</div><div class="detail-value" id="f_conf1_remarks">-</div></div>
+          <div></div>
+          <div class="detail-cell"><div class="detail-label">2nd Conference Date</div><div class="detail-value" id="f_conf2_date">-</div></div>
+          <div class="detail-cell"><div class="detail-label">2nd Conference Remarks</div><div class="detail-value" id="f_conf2_remarks">-</div></div>
+          <div></div>
+          <div class="detail-cell"><div class="detail-label">3rd Conference Date</div><div class="detail-value" id="f_conf3_date">-</div></div>
+          <div class="detail-cell"><div class="detail-label">3rd Conference Remarks</div><div class="detail-value" id="f_conf3_remarks">-</div></div>
+          <div></div>
+        </div>
+      </div>
+
+      <!-- Disposition -->
+      <div class="cd-section">
+        <div class="cd-sec-hdr">
+          <div class="cd-sec-icon"><i class="fas fa-gavel"></i></div>
+          <span class="cd-sec-title">Disposition</span>
+        </div>
+        <div class="cd-grid">
+          <div class="detail-cell"><div class="detail-label">Disposition</div><div class="detail-value" id="f_disposition">-</div></div>
+          <div class="detail-cell"><div class="detail-label">Conciliator</div><div class="detail-value" id="f_conciliator">-</div></div>
+          <div class="detail-cell"><div class="detail-label">Settlement Amount</div><div class="detail-value" id="f_settlement">-</div></div>
+          <div class="detail-cell"><div class="detail-label">Date Settled</div><div class="detail-value" id="f_date_settled">-</div></div>
+          <div class="detail-cell"><div class="detail-label">Days to Resolve</div><div class="detail-value" id="f_days">-</div></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  const { ipcRenderer } = require('electron');
+  const currentUser = JSON.parse(sessionStorage.getItem('currentUser') || 'null');
+  if (!currentUser) { window.location.href = 'login.html'; }
+  document.getElementById('userName').textContent = currentUser.full_name;
+
+  let caseData = null;
+
+  function navigate(page) { window.location.href = page; }
+  function logout() { sessionStorage.clear(); window.location.href = 'login.html'; }
+  function fmt(val) { return val || '-'; }
+  function fmtDate(d) {
+    if (!d) return '-';
+    return new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  }
+
+  function editCase() {
+    if (caseData) {
+      sessionStorage.setItem('editCaseId', caseData.id);
+      navigate('entry-form.html');
+    }
+  }
+
+  async function loadCase() {
+    const caseId = sessionStorage.getItem('viewCaseId');
+    if (!caseId) { navigate('cases-list.html'); return; }
+    try {
+      const result = await ipcRenderer.invoke('case:getById', parseInt(caseId));
+      if (!result.success || !result.data) {
+        document.getElementById('alert').className = 'alert alert-error';
+        document.getElementById('alert').textContent = 'Case not found.';
+        document.getElementById('alert').classList.remove('hidden');
+        return;
+      }
+      caseData = result.data;
+      populateDetails(caseData);
+    } catch (err) { console.error('Error loading case:', err); }
+  }
+
+  function populateDetails(c) {
+    var fullName = [c.first_name, c.middle_name, c.surname].filter(Boolean).join(' ');
+    document.getElementById('caseTitle').textContent = fullName;
+    document.getElementById('caseSub').textContent = 'Entered: ' + fmtDate(c.entry_date);
+    var initials = ((c.first_name || '').charAt(0) + (c.surname || '').charAt(0)).toUpperCase();
+    document.getElementById('heroAvatar').textContent = initials || '?';
+    document.getElementById('caseBadge').innerHTML = '<i class="fas fa-hashtag" style="font-size:9px;opacity:0.75;"></i> Case #' + c.id;
+    var dateBadge = document.getElementById('dateBadge');
+    if (c.entry_date) {
+      dateBadge.innerHTML = '<i class="fas fa-calendar-days" style="font-size:9px;"></i> ' + fmtDate(c.entry_date);
+      dateBadge.style.display = '';
+    }
+
+    document.getElementById('f_sead_no').textContent = fmt(c.sead_no);
+    document.getElementById('f_entry_date').textContent = fmtDate(c.entry_date);
+    document.getElementById('f_time_in').textContent = fmt(c.time_in);
+    document.getElementById('f_time_out').textContent = fmt(c.time_out);
+    // Calculate Identification & Timing TPCT
+    let tpctVal = c.timing_tpct;
+    if (!tpctVal && c.time_in && c.time_out) {
+      const [inH, inM] = c.time_in.substring(0,5).split(':').map(Number);
+      const [outH, outM] = c.time_out.substring(0,5).split(':').map(Number);
+      const diff = (outH * 60 + outM) - (inH * 60 + inM);
+      if (diff > 0) tpctVal = diff;
+    }
+    document.getElementById('f_tpct').textContent = tpctVal ? tpctVal + ' min' : '-';
+    document.getElementById('f_interviewer').textContent = fmt(c.interviewer);
+
+    document.getElementById('f_fullname').textContent = (c.first_name + ' ' + (c.middle_name || '') + ' ' + c.surname).trim();
+    document.getElementById('f_age').textContent = fmt(c.age);
+    document.getElementById('f_sex').textContent = fmt(c.sex);
+    document.getElementById('f_sector').textContent = fmt(c.sector);
+    document.getElementById('f_contact_number').textContent = fmt(c.contact_number);
+    document.getElementById('f_email').textContent = fmt(c.email);
+    document.getElementById('f_province').textContent = fmt(c.province);
+    document.getElementById('f_municipality').textContent = fmt(c.municipality);
+    document.getElementById('f_barangay').textContent = fmt(c.barangay);
+
+    document.getElementById('f_action_taken').textContent = fmt(c.action_taken);
+    document.getElementById('f_lb_<b').textContent = fmt(c.lb_sb);
+    document.getElementById('f_post_pre').textContent = c.post_pre === 'POST' ? 'Post-Employment' : c.post_pre === 'PRE' ? 'Pre-Employment' : '-';
+    // Classification time and TPCT
+    document.getElementById('f_class_time_in').textContent = fmt(c.class_time_in);
+    document.getElementById('f_class_time_out').textContent = fmt(c.class_time_out);
+    let classTpct = c.tpct;
+    if (!classTpct && c.class_time_in && c.class_time_out) {
+      const [inH, inM] = c.class_time_in.substring(0,5).split(':').map(Number);
+      const [outH, outM] = c.class_time_out.substring(0,5).split(':').map(Number);
+      const diff = (outH * 60 + outM) - (inH * 60 + inM);
+      if (diff > 0) classTpct = diff;
+    }
+    document.getElementById('f_class_tpct').textContent = classTpct ? classTpct + ' min' : '-';
+    const nature = [c.is_administrative && 'Administrative', c.is_criminal && 'Criminal', c.is_welfare && 'Welfare', c.is_money_claims && 'Money Claims'].filter(Boolean).join(', ');
+    document.getElementById('f_nature').textContent = nature || '-';
+    document.getElementById('f_claims_issue').textContent = fmt(c.claims_issue);
+
+    document.getElementById('f_position').textContent = fmt(c.position);
+    document.getElementById('f_jobsite').textContent = fmt(c.jobsite);
+    document.getElementById('f_agency').textContent = fmt(c.philippine_recruitment_agency);
+
+    document.getElementById('f_date_adr').textContent = fmtDate(c.date_referred_adr);
+    document.getElementById('f_date_noc').textContent = fmtDate(c.date_noc_sent);
+    document.getElementById('f_conf1_date').textContent = fmtDate(c.first_conference_date);
+    document.getElementById('f_conf1_remarks').textContent = fmt(c.first_conference_remarks);
+    document.getElementById('f_conf2_date').textContent = fmtDate(c.second_conference_date);
+    document.getElementById('f_conf2_remarks').textContent = fmt(c.second_conference_remarks);
+    document.getElementById('f_conf3_date').textContent = fmtDate(c.third_conference_date);
+    document.getElementById('f_conf3_remarks').textContent = fmt(c.third_conference_remarks);
+
+    document.getElementById('f_disposition').textContent = fmt(c.disposition);
+    document.getElementById('f_conciliator').textContent = fmt(c.conciliator);
+    document.getElementById('f_settlement').innerHTML = c.settlement_amount ? '&#8369;' + parseFloat(c.settlement_amount).toLocaleString('en-PH', {minimumFractionDigits: 2}) : '-';
+    document.getElementById('f_date_settled').textContent = fmtDate(c.date_settled);
+    if (c.entry_date && c.date_settled) {
+      const start = new Date(c.entry_date);
+      const end = new Date(c.date_settled);
+      const days = Math.round((end - start) / (1000 * 60 * 60 * 24));
+      document.getElementById('f_days').textContent = days >= 0 ? days + ' day' + (days !== 1 ? 's' : '') : '-';
+    } else {
+      document.getElementById('f_days').textContent = '-';
+    }
+  }
+
+  loadCase();
+</script>
+  <script src="../scripts/sidebar-toggle.js"></script>
+</body>
+</html>

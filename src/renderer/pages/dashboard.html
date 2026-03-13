@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - MWPTD Case Management System</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    /* ── Weekly Planner Widget ────────────────────────────── */
+    .wp-card {
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(10,30,80,0.10);
+      margin-bottom: 20px;
+      border: 1px solid #dde6f5;
+    }
+    .wp-card-header {
+      background: linear-gradient(135deg, #1a3a6b 0%, #1e4d8c 100%);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .wp-card-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .wp-header-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: rgba(200,164,74,0.22);
+      border: 1px solid rgba(200,164,74,0.40);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #c8a44a;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .wp-header-text { color: #fff; }
+    .wp-header-text strong { font-size: 14px; font-weight: 800; display: block; letter-spacing: 0.2px; }
+    .wp-header-text span  { font-size: 11px; opacity: 0.65; font-weight: 500; }
+    .wp-header-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+    .wp-header-link:hover { background: rgba(255,255,255,0.22); }
+    .wp-week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      background: #f0f4fb;
+      border-bottom: 1px solid #dde6f5;
+    }
+    .wp-day-col {
+      padding: 12px 8px 14px;
+      border-right: 1px solid #dde6f5;
+      min-height: 110px;
+      position: relative;
+      transition: background 0.15s;
+      background: #fff;
+    }
+    .wp-day-col:last-child { border-right: none; }
+    .wp-day-col.wp-today  {
+      background: linear-gradient(180deg, #e8f0ff 0%, #f4f8ff 100%);
+      border-top: 3px solid var(--accent-color);
+    }
+    .wp-day-col.wp-sunday   { background: #fff5f5; border-top: 3px solid #fca5a5; }
+    .wp-day-col.wp-saturday { background: #f0f4ff; border-top: 3px solid #a5b4fc; }
+    .wp-day-header { text-align: center; margin-bottom: 8px; }
+    .wp-day-name {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: #98aac8;
+      margin-bottom: 5px;
+    }
+    .wp-day-col.wp-sunday   .wp-day-name { color: #ef4444; }
+    .wp-day-col.wp-saturday .wp-day-name { color: #4f46e5; }
+    .wp-day-col.wp-today    .wp-day-name { color: var(--primary-color); font-weight: 900; }
+    .wp-day-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #2d3a50;
+      margin: 0 auto;
+      background: #f0f4fb;
+    }
+    .wp-day-col.wp-today .wp-day-num {
+      background: var(--accent-color);
+      color: #fff;
+      box-shadow: 0 3px 12px rgba(200,164,74,0.55);
+      font-weight: 900;
+      font-size: 15px;
+    }
+    .wp-day-col.wp-sunday   .wp-day-num { background: #fee2e2; color: #b91c1c; font-weight: 800; }
+    .wp-day-col.wp-saturday .wp-day-num { background: #e0e7ff; color: #3730a3; font-weight: 700; }
+    .wp-holiday-chip {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 20px;
+      margin: 5px auto 0;
+      max-width: 94%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+      text-align: center;
+    }
+    .wp-chip-r { background: #ffd6d6; color: #b91c1c; }
+    .wp-chip-s { background: #fef3c7; color: #92400e; }
+    .wp-event-pill {
+      display: block;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+      margin-top: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+      transition: opacity 0.1s, transform 0.1s;
+    }
+    .wp-event-pill:hover { opacity: 0.88; transform: translateY(-1px); }
+    .wp-more { font-size: 9.5px; color: #8899bb; font-weight: 700; margin-top: 4px; text-align: center; }
+    .wp-no-events {
+      font-size: 11px;
+      color: #d1daea;
+      text-align: center;
+      margin-top: 14px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    /* Upcoming events panel */
+    .wp-layout { display: flex; align-items: stretch; }
+    .wp-left   { flex: 1; min-width: 0; border-right: 2px solid #e8eef8; }
+    .wp-right  {
+      width: 300px; flex-shrink: 0;
+      background: linear-gradient(160deg, #f8faff 0%, #f0f5ff 100%);
+      border-left: none;
+    }
+    .wp-upcoming { padding: 14px 16px 12px; }
+    .wp-upcoming-title {
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--primary-color);
+      opacity: 0.6;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .wp-upcoming-title::after { content: ''; flex: 1; height: 1px; background: #dce8f8; }
+    .wp-upcoming-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    .wp-upcoming-list::-webkit-scrollbar { width: 4px; }
+    .wp-upcoming-list::-webkit-scrollbar-track { background: #f0f4fb; }
+    .wp-upcoming-list::-webkit-scrollbar-thumb { background: #c0cfe8; border-radius: 10px; }
+    .wp-upcoming-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid #e8eef8;
+      cursor: pointer;
+      transition: background 0.12s, box-shadow 0.12s;
+      text-decoration: none;
+    }
+    .wp-upcoming-item:hover { background: #eef3ff; box-shadow: 0 2px 8px rgba(26,58,107,0.08); }
+    .wp-upcoming-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .wp-upcoming-date {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--primary-color);
+      min-width: 62px;
+      flex-shrink: 0;
+    }
+    .wp-upcoming-name { font-size: 12px; font-weight: 600; color: #1a2a4a; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wp-upcoming-meta { font-size: 10.5px; color: #8899bb; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+    .wp-no-upcoming { text-align: center; padding: 22px 16px; color: #b0bfda; font-size: 13px; }
+    .wp-no-upcoming i { font-size: 26px; display: block; margin-bottom: 8px; opacity: 0.4; }
+
+    /* ── Enhanced Dashboard Tables ──────────────────────── */
+    .dash-table { width:100%; border-collapse:collapse; font-size:13px; }
+    .dash-table thead tr { background: var(--primary-color); }
+    .dash-table th {
+      padding: 11px 14px;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .dash-table th:first-child { border-radius: 0; }
+    .dash-table tbody tr {
+      border-bottom: 1px solid #edf2fb;
+      transition: background 0.12s;
+    }
+    .dash-table tbody tr:last-child { border-bottom: none; }
+    .dash-table tbody tr:nth-child(even) { background: #f8faff; }
+    .dash-table tbody tr:hover { background: #eef4ff; }
+    .dash-table td { padding: 10px 14px; color: #2c3e50; vertical-align: middle; text-align: left; }
+
+    /* Case ID */
+    .case-id-chip {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary-color);
+    }
+
+    /* Client name cell */
+    .client-name-cell { display:flex; align-items:center; gap:10px; }
+    .client-avatar {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary-color) 0%, #2d5faa 100%);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+    .client-fullname { font-weight: 600; color: #1a2a4a; letter-spacing: 0.3px; }
+    .client-subtext  { font-size: 10.5px; color: #8899bb; margin-top: 1px; }
+
+    /* Date cell */
+    .date-cell { color: #4a6a9a; font-weight: 600; font-size: 12.5px; }
+
+    /* Submitted-by cell */
+    .submitter-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 20px;
+      background: #f0f4ff; border: 1px solid #dce6fb;
+      color: #4a5a7a; font-size: 11.5px; font-weight: 600;
+    }
+
+    /* Action-taken badge */
+    .action-badge {
+      display: inline-block;
+      padding: 4px 11px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+    .action-na         { background:#f0f4f8; color:#8899bb; border:1px solid #dee4ef; }
+    .action-conciliation { background:#dbeafe; color:#1e40af; border:1px solid #bfdbfe; }
+    .action-settled    { background:#dcfce7; color:#15803d; border:1px solid #bbf7d0; }
+    .action-dismissed  { background:#fee2e2; color:#b91c1c; border:1px solid #fecaca; }
+    .action-referred   { background:#fef3c7; color:#92400e; border:1px solid #fde68a; }
+    .action-mediation  { background:#ede9fe; color:#5b21b6; border:1px solid #ddd6fe; }
+    .action-sena       { background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd; }
+    .action-default    { background:#f1f5f9; color:#475569; border:1px solid #e2e8f0; }
+
+    /* Quick-view modal */
+    .qv-overlay {
+      display:none; position:fixed; inset:0;
+      background:rgba(10,25,60,0.55);
+      z-index:9999;
+      align-items:flex-start;
+      justify-content:flex-end;
+    }
+    .qv-overlay.open { display:flex; }
+    .qv-panel {
+      width: 420px;
+      height: 100%;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -6px 0 40px rgba(10,25,60,0.18);
+      animation: qvSlideIn 0.22s ease;
+    }
+    @keyframes qvSlideIn { from { transform: translateX(30px); opacity:0; } to { transform:translateX(0); opacity:1; } }
+    .qv-header {
+      background: var(--primary-color);
+      color: #fff;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .qv-header-title { font-size:15px; font-weight:700; display:flex; align-items:center; gap:8px; }
+    .qv-close-btn {
+      background: rgba(255,255,255,0.15); border:none; color:#fff;
+      width:30px; height:30px; border-radius:50%;
+      cursor:pointer; font-size:14px;
+      display:flex; align-items:center; justify-content:center;
+      transition: background 0.15s;
+    }
+    .qv-close-btn:hover { background: rgba(255,255,255,0.28); }
+    .qv-body { flex:1; overflow-y:auto; padding:20px; }
+    .qv-field { margin-bottom:16px; }
+    .qv-label { font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#8899bb; margin-bottom:4px; }
+    .qv-value { font-size:14px; font-weight:600; color:#1a2a4a; }
+    .qv-divider { height:1px; background:#edf2fb; margin:16px 0; }
+    .qv-footer {
+      padding:16px 20px;
+      border-top:1px solid #edf2fb;
+      display:flex; gap:10px; flex-shrink:0;
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar no-print">
+    <div class="sidebar-brand">
+      <img src="../../../assets/dmw-seal.png" alt="DMW" onerror="this.style.display='none'">
+      <div class="brand-text">
+        <div class="brand-title">DMW &ndash; CARAGA</div>
+        <div class="brand-sub">MWPTD System</div>
+        <div class="brand-caption">Protection Division</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Main</div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="active">
+          <i class="nav-icon fas fa-house"></i> Dashboard
+        </a>
+      </nav>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Case Management</div>
+      <nav class="sidebar-nav">
+        <a href="entry-form.html" onclick="sessionStorage.removeItem('editCaseId')">
+          <i class="nav-icon fas fa-pen-to-square"></i> New Case Entry
+        </a>
+        <a href="cases-list.html">
+          <i class="nav-icon fas fa-clipboard-list"></i> All Cases
+        </a>
+      </nav>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Forms</div>
+      <nav class="sidebar-nav">
+        <a href="lad-form.html">
+          <i class="nav-icon fas fa-file-lines"></i> LAD Form
+        </a>
+        <a href="pre-employment-form.html">
+          <i class="nav-icon fas fa-file-lines"></i> Pre-Employment
+        </a>
+        <a href="post-employment-form.html">
+          <i class="nav-icon fas fa-file-lines"></i> Post-Employment
+        </a>
+        <a href="sena-form.html">
+          <i class="nav-icon fas fa-file-lines"></i> SENA Form
+        </a>
+        <a href="mediation-form.html">
+          <i class="nav-icon fas fa-file-lines"></i> Mediation Form
+        </a>
+      </nav>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Reports</div>
+      <nav class="sidebar-nav">
+        <a href="sprs-report.html">
+          <i class="nav-icon fas fa-file-lines"></i> SPRS Report
+        </a>
+        <a href="statistics.html">
+          <i class="nav-icon fas fa-file-lines"></i> Statistics
+        </a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Planner</div>
+      <nav class="sidebar-nav">
+        <a href="calendar.html"><i class="nav-icon fas fa-calendar-days"></i> Calendar &amp; Events</a>
+      </nav>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Documents</div>
+      <nav class="sidebar-nav">
+        <a href="files.html"><i class="nav-icon fas fa-folder-open"></i> File Management</a>
+      </nav>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">System</div>
+      <nav class="sidebar-nav">
+        <a href="users.html">
+          <i class="nav-icon fas fa-users-gear"></i> User Management
+        </a>
+        <a href="profile.html">
+          <i class="nav-icon fas fa-circle-user"></i> My Profile
+        </a>
+        <a href="help.html">
+          <i class="nav-icon fas fa-circle-question"></i> Help
+        </a>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar" id="userAvatar">?</div>
+        <div>
+          <div class="sidebar-user-name" id="sidebarUserName">Loading...</div>
+          <div class="sidebar-user-role" id="sidebarUserRole"></div>
+        </div>
+      </div>
+      <nav class="sidebar-nav" style="padding:0;">
+        <button onclick="logout()" style="color:#ffaaaa;">
+          <i class="nav-icon fas fa-right-from-bracket"></i> Logout
+        </button>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- ===== TOPBAR ===== -->
+  <div class="topbar no-print">
+    <div class="topbar-title">Dashboard</div>
+    <div class="topbar-actions">
+      <span id="topbarDate"></span>
+    </div>
+  </div>
+
+  <!-- ===== PAGE CONTENT ===== -->
+  <main class="page-content">
+
+    <!-- Letterhead -->
+    <div class="report-letterhead no-print">
+      <img src="../../../assets/dmw-seal.png" alt="DMW Seal">
+      <div class="lh-center">
+        <div class="republic">Republic of the Philippines</div>
+        <div class="dept-name">Department of Migrant Workers</div>
+        <div class="office-name">Regional Office &ndash; XIII (Caraga)</div>
+        <div class="address">3rd Floor Esquina Dos Building, J.C. Aquino Avenue corner Doongan Road, Butuan City, Agusan del Norte, 8600</div>
+      </div>
+      <img src="../../../assets/bagong-pilipinas.png" alt="Bagong Pilipinas">
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="label">Total Cases</div>
+        <div class="value" id="totalCases">0</div>
+        <div class="change">All time</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Cases This Month</div>
+        <div class="value" id="thisMonthCases">0</div>
+        <div class="change" id="monthChange">Current month</div>
+      </div>
+      <div class="stat-card green">
+        <div class="label">Settled Cases</div>
+        <div class="value" id="settledCases">0</div>
+        <div class="change" id="settlementRate">0% settlement rate</div>
+      </div>
+      <div class="stat-card red">
+        <div class="label">Pending Cases</div>
+        <div class="value" id="pendingCases">0</div>
+        <div class="change">Active cases</div>
+      </div>
+      <div class="stat-card gold">
+        <div class="label">Total Settlement Amount</div>
+        <div class="value" id="totalSettlement">&#8369;0.00</div>
+        <div class="change">Recovered for OFWs</div>
+      </div>
+    </div>
+
+    <!-- Weekly Planner -->
+    <div class="wp-card">
+      <div class="wp-card-header">
+        <div class="wp-card-header-left">
+          <div class="wp-header-icon"><i class="fas fa-calendar-week"></i></div>
+          <div class="wp-header-text">
+            <strong>Weekly Planner &amp; Upcoming Events</strong>
+            <span id="wpHeaderWeekLabel">This week's schedule</span>
+          </div>
+        </div>
+        <a href="calendar.html" class="wp-header-link">
+          <i class="fas fa-calendar-days"></i> Open Full Calendar
+        </a>
+      </div>
+      <div id="weeklyPlannerContent" style="min-height:80px;display:flex;align-items:center;justify-content:center;">
+        <div class="spinner"></div>
+      </div>
+    </div>
+
+    <!-- Pending Intake Notification (admin / conciliator only) -->
+    <div id="pendingIntakeSection" style="display:none; margin-bottom:20px;">
+      <div class="card" style="border-top:3px solid var(--accent-color);">
+        <div class="card-header" style="display:flex;align-items:center;gap:10px;">
+          <span style="background:#c8a44a;color:#fff;border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;" id="pendingIntakeBadge">0</span>
+          Pending Frontline Intake — Needs Completion
+        </div>
+        <div class="card-body" style="padding:0 0 4px;">
+          <p style="font-size:13px;color:var(--text-secondary);margin:12px 18px 10px;">These cases were submitted by frontline staff and are waiting for you to complete the legal assistance details.</p>
+          <div style="overflow-x:auto;">
+            <table class="dash-table">
+              <thead>
+                <tr>
+                  <th style="width:80px;text-align:center;">Case ID</th>
+                  <th>Client Name</th>
+                  <th>Date Submitted</th>
+                  <th>Submitted By</th>
+                  <th style="text-align:center;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="pendingIntakeBody">
+                <tr><td colspan="5" style="text-align:center;padding:24px;color:#999;">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Cases -->
+    <div class="card" style="border-top:3px solid var(--primary-color);">
+      <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;">
+        <span><i class="fas fa-clock-rotate-left" style="margin-right:8px;color:var(--accent-color);"></i>Recent Cases <span style="font-weight:400;font-size:12px;opacity:0.7;">(Last 10)</span></span>
+        <a href="cases-list.html" style="font-size:12px;color:#fff;font-weight:700;text-decoration:none;display:flex;align-items:center;gap:5px;opacity:0.85;">View All &nbsp;<i class="fas fa-arrow-right"></i></a>
+      </div>
+      <div class="card-body" style="padding:0 0 4px;">
+        <div style="overflow-x:auto;">
+          <table class="dash-table" id="recentCasesTable">
+            <thead>
+              <tr>
+                <th style="width:80px;text-align:center;">Case ID</th>
+                <th>Client Name</th>
+                <th>Date Filed</th>
+                <th>Action Taken</th>
+                <th style="text-align:center;" class="no-print">Details</th>
+              </tr>
+            </thead>
+            <tbody id="recentCasesBody">
+              <tr>
+                <td colspan="5" style="text-align:center;padding:40px;">
+                  <div class="spinner"></div>
+                  <p style="margin-top:10px;color:#999;">Loading recent cases...</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ═══════ QUICK-VIEW PANEL ═══════ -->
+<div class="qv-overlay" id="qvOverlay">
+  <div class="qv-panel">
+    <div class="qv-header">
+      <div class="qv-header-title"><i class="fas fa-id-card"></i> <span id="qvTitle">Case Details</span></div>
+      <button class="qv-close-btn" onclick="closeQV()"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="qv-body" id="qvBody">
+      <div style="text-align:center;padding:40px;"><div class="spinner"></div></div>
+    </div>
+    <div class="qv-footer">
+      <button class="btn btn-primary" style="flex:1;" onclick="viewCaseFromQV()"><i class="fas fa-eye"></i> Full Details</button>
+      <button class="btn" style="flex:1;background:#f0f4f8;color:#4a6a9a;border:1px solid #dce6fb;" onclick="closeQV()">Close</button>
+    </div>
+  </div>
+</div>
+
+  <script src="../../../node_modules/chart.js/dist/chart.umd.js"></script>
+  <script>
+    const { ipcRenderer } = require('electron');
+
+    // Check authentication
+    const currentUser = JSON.parse(sessionStorage.getItem('currentUser') || 'null');
+    if (!currentUser) window.location.href = 'login.html';
+
+    // Topbar date
+    document.getElementById('topbarDate').textContent =
+      new Date().toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+    // Sidebar user info
+    document.getElementById('sidebarUserName').textContent = currentUser.full_name;
+    document.getElementById('sidebarUserRole').textContent = currentUser.role.toUpperCase();
+    document.getElementById('userAvatar').textContent = currentUser.full_name.charAt(0).toUpperCase();
+
+    function navigate(page) { window.location.href = page; }
+
+    function logout() {
+      sessionStorage.removeItem('currentUser');
+      window.location.href = 'login.html';
+    }
+
+    async function loadDashboardData() {
+      try {
+        const result = await ipcRenderer.invoke('report:getDashboardStats');
+        if (!result.success) { console.error('Error loading dashboard:', result.error); return; }
+        const data = result.data;
+
+        document.getElementById('totalCases').textContent = data.total[0]?.count || 0;
+        document.getElementById('thisMonthCases').textContent = data.thisMonth[0]?.count || 0;
+        document.getElementById('settledCases').textContent = data.settled[0]?.count || 0;
+        document.getElementById('pendingCases').textContent = data.pending[0]?.count || 0;
+
+        const totalSettlement = parseFloat(data.totalSettlement[0]?.total || 0);
+        document.getElementById('totalSettlement').textContent =
+          '\u20B1' + totalSettlement.toLocaleString('en-PH', { minimumFractionDigits: 2 });
+
+        const totalCases = parseInt(data.total[0]?.count || 0);
+        const settledCases = parseInt(data.settled[0]?.count || 0);
+        const rate = totalCases > 0 ? ((settledCases / totalCases) * 100).toFixed(1) : 0;
+        document.getElementById('settlementRate').textContent = `${rate}% settlement rate`;
+
+        loadRecentCases(data.recentCases);
+      } catch (error) {
+        console.error('Error loading dashboard data:', error);
+      }
+    }
+
+    function loadRecentCases(cases) {
+      const tbody = document.getElementById('recentCasesBody');
+      if (!cases || cases.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:30px;color:#999;">No cases recorded yet</td></tr>';
+        return;
+      }
+      tbody.innerHTML = cases.map(c => {
+        const fullName = [c.first_name, c.surname].filter(Boolean).join(' ');
+        const initial  = fullName ? fullName[0].toUpperCase() : '?';
+        const badge    = actionBadge(c.action_taken);
+        return `<tr style="cursor:pointer;" onclick="openQV(${c.id})">
+          <td style="text-align:center;"><span class="case-id-chip">${c.id}</span></td>
+          <td>
+            <div class="client-name-cell">
+              <div class="client-avatar">${initial}</div>
+              <div class="client-fullname">${esc(fullName)}</div>
+            </div>
+          </td>
+          <td class="date-cell">${formatDate(c.entry_date)}</td>
+          <td>${badge}</td>
+          <td style="text-align:center;" class="no-print">
+            <button class="btn btn-primary" style="padding:4px 14px;font-size:11.5px;border-radius:20px;"
+              onclick="event.stopPropagation(); viewCase(${c.id})">
+              <i class="fas fa-arrow-up-right-from-square"></i> View
+            </button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function actionBadge(action) {
+      if (!action) return '<span class="action-badge action-na">N/A</span>';
+      const a = action.toUpperCase();
+      let cls = 'action-default';
+      if (a.includes('CONCILIATION'))  cls = 'action-conciliation';
+      else if (a.includes('SETTLED'))  cls = 'action-settled';
+      else if (a.includes('DISMISS'))  cls = 'action-dismissed';
+      else if (a.includes('REFER'))    cls = 'action-referred';
+      else if (a.includes('MEDIAT'))   cls = 'action-mediation';
+      else if (a.includes('SENA'))     cls = 'action-sena';
+      return `<span class="action-badge ${cls}">${esc(action)}</span>`;
+    }
+
+    function esc(s) { return s ? String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') : ''; }
+
+    function formatDate(ds) {
+      if (!ds) return '�';
+      return new Date(ds).toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' });
+    }
+
+    function viewCase(id) {
+      sessionStorage.setItem('viewCaseId', id);
+      navigate('case-details.html');
+    }
+
+    loadDashboardData();
+
+    // ── Weekly Planner ─────────────────────────────────────────────────────
+    function _wp2(n) { return String(n).padStart(2,'0'); }
+    function _wpDs(y,m,d) { return `${y}-${_wp2(m)}-${_wp2(d)}`; }
+
+    function wpEaster(Y) {
+      const a=Y%19,b=Math.floor(Y/100),c=Y%100,d=Math.floor(b/4),e=b%4;
+      const f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3);
+      const h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4;
+      const l=(32+2*e+2*i-h-k)%7,m2=Math.floor((a+11*h+22*l)/451);
+      const mo=Math.floor((h+l-7*m2+114)/31),dy=((h+l-7*m2+114)%31)+1;
+      return new Date(Y,mo-1,dy);
+    }
+
+    function wpHolidays(year) {
+      const h=[],p=(m,d)=>_wpDs(year,m,d);
+      h.push({date:p(1,1),  name:"New Year's Day",       type:'regular'});
+      h.push({date:p(2,25), name:"EDSA Anniversary",      type:'special'});
+      h.push({date:p(4,9),  name:"Araw ng Kagitingan",   type:'regular'});
+      h.push({date:p(5,1),  name:"Labor Day",             type:'regular'});
+      h.push({date:p(6,12), name:"Independence Day",      type:'regular'});
+      h.push({date:p(8,21), name:"Ninoy Aquino Day",      type:'special'});
+      h.push({date:p(11,1), name:"All Saints' Day",       type:'special'});
+      h.push({date:p(11,2), name:"All Souls' Day",        type:'special'});
+      h.push({date:p(11,30),name:"Bonifacio Day",         type:'regular'});
+      h.push({date:p(12,8), name:"Immaculate Conception", type:'special'});
+      h.push({date:p(12,24),name:"Christmas Eve",         type:'special'});
+      h.push({date:p(12,25),name:"Christmas Day",         type:'regular'});
+      h.push({date:p(12,30),name:"Rizal Day",             type:'regular'});
+      h.push({date:p(12,31),name:"New Year's Eve",        type:'special'});
+      // National Heroes Day — last Monday of August
+      const ld=new Date(year,8,0),dow=ld.getDay();
+      const lm=new Date(year,7,ld.getDate()-((dow>=1)?(dow-1):6));
+      h.push({date:_wpDs(lm.getFullYear(),lm.getMonth()+1,lm.getDate()),name:"National Heroes Day",type:'regular'});
+      // Easter-based
+      const easter=wpEaster(year);
+      const maundy=new Date(easter);maundy.setDate(maundy.getDate()-3);
+      const goodFri=new Date(easter);goodFri.setDate(goodFri.getDate()-2);
+      const blackSat=new Date(easter);blackSat.setDate(blackSat.getDate()-1);
+      h.push({date:_wpDs(maundy.getFullYear(),maundy.getMonth()+1,maundy.getDate()),  name:"Maundy Thursday",type:'regular'});
+      h.push({date:_wpDs(goodFri.getFullYear(),goodFri.getMonth()+1,goodFri.getDate()),name:"Good Friday",    type:'regular'});
+      h.push({date:_wpDs(blackSat.getFullYear(),blackSat.getMonth()+1,blackSat.getDate()),name:"Black Saturday",type:'special'});
+      return h;
+    }
+
+    const WP_DAY   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const WP_MSHRT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const WP_TTYPE = {event:'Event',todo:'To-Do',hearing:'Hearing',deadline:'Deadline',holiday:'Holiday',meeting:'Meeting'};
+
+    async function loadWeeklyPlanner() {
+      const now   = new Date();
+      const year  = now.getFullYear();
+      const month = now.getMonth();
+      const todayStr = _wpDs(year, month+1, now.getDate());
+
+      // Current week Sun–Sat
+      const dow = now.getDay();
+      const weekStart = new Date(now); weekStart.setDate(now.getDate() - dow);
+      const weekEnd   = new Date(weekStart); weekEnd.setDate(weekStart.getDate() + 6);
+      const fmtOpts   = { month: 'short', day: 'numeric' };
+      const wpLbl = document.getElementById('wpHeaderWeekLabel');
+      if (wpLbl) wpLbl.textContent =
+        `${weekStart.toLocaleDateString('en-PH', fmtOpts)} – ${weekEnd.toLocaleDateString('en-PH', { ...fmtOpts, year: 'numeric' })}`;
+
+      const holidays = wpHolidays(year);
+      const holByDate = {};
+      holidays.forEach(h => holByDate[h.date] = h);
+
+      // Load this month's events
+      let events = [];
+      try {
+        const r = await ipcRenderer.invoke('event:getByRange', { year, month: month+1 });
+        events = r.success ? r.data : [];
+      } catch(e) { events = []; }
+
+      const evByDate = {};
+      events.forEach(ev => {
+        const ds = typeof ev.event_date==='string' ? ev.event_date.substring(0,10) : ev.event_date.toISOString().substring(0,10);
+        if (!evByDate[ds]) evByDate[ds]=[];
+        evByDate[ds].push(ev);
+      });
+
+      // ── Week strip ──
+      let strip = '<div class="wp-week-strip">';
+      for (let i=0;i<7;i++) {
+        const d = new Date(weekStart); d.setDate(weekStart.getDate()+i);
+        const ds = _wpDs(d.getFullYear(), d.getMonth()+1, d.getDate());
+        const isToday = ds===todayStr;
+        const hol  = holByDate[ds];
+        const devs = evByDate[ds]||[];
+        let cls = 'wp-day-col';
+        if (isToday) cls+=' wp-today';
+        if (i===0)   cls+=' wp-sunday';
+        if (i===6)   cls+=' wp-saturday';
+
+        const holHTML = hol
+          ? `<span class="wp-holiday-chip wp-chip-${hol.type==='regular'?'r':'s'}" title="${hol.name}">${hol.name.length>13?hol.name.substring(0,12)+'…':hol.name}</span>`
+          : '';
+
+        let evHTML = devs.slice(0,2).map(ev=>
+          `<span class="wp-event-pill" style="background:${ev.color||'#1a3a6b'};" title="${ev.title}" onclick="window.location.href='calendar.html'">${ev.title.length>14?ev.title.substring(0,13)+'…':ev.title}</span>`
+        ).join('');
+        if (devs.length>2) evHTML+=`<div class="wp-more">+${devs.length-2} more</div>`;
+        if (!devs.length && !hol) evHTML='<div class="wp-no-events">—</div>';
+
+        strip+=`<div class="${cls}">
+          <div class="wp-day-header">
+            <div class="wp-day-name">${WP_DAY[d.getDay()]}</div>
+            <div class="wp-day-num">${d.getDate()}</div>
+            ${holHTML}
+          </div>
+          ${evHTML}
+        </div>`;
+      }
+      strip+='</div>';
+
+      // ── Upcoming events this month ──
+      const upcoming = events
+        .filter(ev=>{
+          const ds=typeof ev.event_date==='string'?ev.event_date.substring(0,10):ev.event_date.toISOString().substring(0,10);
+          return ds>=todayStr;
+        })
+        .sort((a,b)=>{
+          const da=typeof a.event_date==='string'?a.event_date.substring(0,10):a.event_date.toISOString().substring(0,10);
+          const db=typeof b.event_date==='string'?b.event_date.substring(0,10):b.event_date.toISOString().substring(0,10);
+          return da<db?-1:da>db?1:0;
+        })
+        .slice(0,8);
+
+      let upHTML=`<div class="wp-upcoming">
+        <div class="wp-upcoming-title"><i class="fas fa-list-ul" style="color:#a0b8d8;"></i>Upcoming Events This Month</div>
+        <div class="wp-upcoming-list">`;
+      if (!upcoming.length) {
+        upHTML+=`<div class="wp-no-upcoming"><i class="fas fa-calendar-xmark"></i>No upcoming events this month</div>`;
+      } else {
+        upcoming.forEach(ev=>{
+          const ds=typeof ev.event_date==='string'?ev.event_date.substring(0,10):ev.event_date.toISOString().substring(0,10);
+          const [y2,m2,d2]=ds.split('-');
+          const timeStr=ev.is_all_day?'All Day':(ev.start_time||'');
+          upHTML+=`<div class="wp-upcoming-item" onclick="window.location.href='calendar.html'">
+            <div class="wp-upcoming-dot" style="background:${ev.color||'#1a3a6b'};"></div>
+            <div class="wp-upcoming-date">${WP_MSHRT[parseInt(m2)-1]} ${parseInt(d2)}, ${y2}</div>
+            <div class="wp-upcoming-name">${ev.title}</div>
+            <div class="wp-upcoming-meta">${timeStr?timeStr+' &middot; ':''}${WP_TTYPE[ev.event_type]||'Event'}</div>
+          </div>`;
+        });
+      }
+      upHTML+='</div></div>';
+
+      const el = document.getElementById('weeklyPlannerContent');
+      el.style = '';
+      el.innerHTML = `<div class="wp-layout"><div class="wp-left">${strip}</div><div class="wp-right">${upHTML}</div></div>`;
+    }
+
+    loadWeeklyPlanner();
+
+    // ── Pending Intake (admin / conciliator only) ─────────────────────────────
+    async function loadPendingIntake() {
+      const role = currentUser.role;
+      if (role !== 'admin' && role !== 'conciliator') return;
+
+      document.getElementById('pendingIntakeSection').style.display = 'block';
+      try {
+        const result = await ipcRenderer.invoke('case:getPendingIntake');
+        const tbody = document.getElementById('pendingIntakeBody');
+        const badge = document.getElementById('pendingIntakeBadge');
+        if (!result.success || !result.data.length) {
+          badge.textContent = '0';
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:#999;">No pending intake cases — all caught up!</td></tr>';
+          return;
+        }
+        badge.textContent = result.data.length;
+        tbody.innerHTML = result.data.map(c => {
+          const name = [c.first_name, c.middle_name, c.surname].filter(Boolean).join(' ');
+          const initial  = name ? name[0].toUpperCase() : '?';
+          const dateStr = c.entry_date ? new Date(c.entry_date).toLocaleDateString('en-PH', { year:'numeric', month:'short', day:'numeric' }) : '—';
+          return `<tr style="cursor:pointer;" onclick="continueIntake(${c.id})">
+            <td style="text-align:center;"><span class="case-id-chip">${c.id}</span></td>
+            <td>
+              <div class="client-name-cell">
+                <div class="client-avatar" style="background:linear-gradient(135deg,#c8a44a,#e0b85a);">${initial}</div>
+                <div class="client-fullname">${name}</div>
+              </div>
+            </td>
+            <td class="date-cell">${dateStr}</td>
+            <td><span class="submitter-chip"><i class="fas fa-user" style="color:#8899bb;"></i>${esc(c.created_by || '—')}</span></td>
+            <td style="text-align:center;">
+              <button class="btn btn-primary" style="padding:4px 14px;font-size:11.5px;border-radius:20px;"
+                onclick="event.stopPropagation(); continueIntake(${c.id})">
+                <i class="fas fa-pen-to-square"></i> Continue
+              </button>
+            </td>
+          </tr>`;
+        }).join('');
+      } catch (e) {
+        console.error('Error loading pending intake:', e);
+      }
+    }
+
+    function continueIntake(caseId) {
+      sessionStorage.setItem('editCaseId', caseId);
+      window.location.href = 'entry-form.html';
+    }
+
+    // ── Quick-View Panel ─────────────────────────────────────────────────────
+    let qvCaseId = null;
+
+    async function openQV(id) {
+      qvCaseId = id;
+      document.getElementById('qvTitle').textContent = 'Case #' + id;
+      document.getElementById('qvBody').innerHTML = '<div style="text-align:center;padding:40px;"><div class="spinner"></div></div>';
+      document.getElementById('qvOverlay').classList.add('open');
+      try {
+        const res = await ipcRenderer.invoke('case:getById', id);
+        if (!res.success) { document.getElementById('qvBody').innerHTML = '<p style="color:#c0392b;padding:20px;">Could not load case.</p>'; return; }
+        const c = res.data || res;
+        const fields = [
+          ['Case ID',        c.id],
+          ['Client Name',    [c.first_name, c.middle_name, c.surname].filter(Boolean).join(' ')],
+          ['Date Filed',     formatDate(c.entry_date)],
+          ['Case Type',      c.post_pre || '—'],
+          ['Action Taken',   c.action_taken || 'N/A'],
+          ['Employer',       c.employer_name || '—'],
+          ['Province',       c.province || '—'],
+          ['Status',         c.status || '—'],
+          ['Created By',     c.created_by || '—'],
+        ];
+        let html = '';
+        fields.forEach(([label, val], i) => {
+          if (i > 0 && i % 3 === 0) html += '<div class="qv-divider"></div>';
+          html += `<div class="qv-field">
+            <div class="qv-label">${label}</div>
+            <div class="qv-value">${esc(String(val ?? '—'))}</div>
+          </div>`;
+        });
+        document.getElementById('qvBody').innerHTML = html;
+      } catch(err) { document.getElementById('qvBody').innerHTML = '<p style="color:#c0392b;padding:20px;">Error: ' + err.message + '</p>'; }
+    }
+
+    function closeQV() {
+      document.getElementById('qvOverlay').classList.remove('open');
+      qvCaseId = null;
+    }
+
+    function viewCaseFromQV() {
+      if (qvCaseId) viewCase(qvCaseId);
+    }
+
+    // Close on overlay background click
+    document.getElementById('qvOverlay').addEventListener('click', e => {
+      if (e.target === document.getElementById('qvOverlay')) closeQV();
+    });
+
+    loadPendingIntake();
+  </script>
+  <script src="../scripts/sidebar-toggle.js"></script>
+</body>
+</html>

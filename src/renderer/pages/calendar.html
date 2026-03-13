@@ -1,0 +1,1979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendar &amp; Events - MWPTD System</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    /* ══════════════════════════════════════════════════════════
+       CALENDAR — Professional Redesign with PH Holidays
+    ══════════════════════════════════════════════════════════ */
+
+    /* ── Toolbar ─────────────────────────────────────────────── */
+    .cal-toolbar-wrap {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(26,58,107,0.08);
+      border: 1px solid #e4ecf7;
+      padding: 14px 18px 0;
+      margin-bottom: 18px;
+    }
+    .cal-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+    }
+    .cal-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: #f0f5ff;
+      border-radius: 9px;
+      padding: 3px;
+    }
+    .cal-nav-btn {
+      background: transparent;
+      color: var(--primary-color);
+      border: none;
+      border-radius: 7px;
+      width: 32px;
+      height: 32px;
+      cursor: pointer;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s;
+    }
+    .cal-nav-btn:hover { background: var(--primary-color); color: #fff; }
+    .today-btn {
+      background: transparent;
+      border: none;
+      color: var(--primary-color);
+      border-radius: 7px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .today-btn:hover { background: var(--primary-color); color: #fff; }
+    .cal-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary-color);
+      min-width: 220px;
+      text-align: center;
+      letter-spacing: -0.3px;
+    }
+    .cal-title span {
+      font-size: 13px;
+      font-weight: 500;
+      color: #a0aec0;
+      margin-left: 6px;
+      letter-spacing: 0;
+    }
+    .cal-view-tabs {
+      display: flex;
+      gap: 0;
+      background: #f0f5ff;
+      border-radius: 9px;
+      padding: 3px;
+      margin-left: auto;
+    }
+    .cal-view-tab {
+      padding: 6px 18px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 700;
+      color: #6c757d;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+    .cal-view-tab.active {
+      background: var(--primary-color);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(26,58,107,0.25);
+    }
+    .btn-add-event {
+      background: linear-gradient(135deg, #c8a44a 0%, #e6c262 100%);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 18px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 2px 8px rgba(200,164,74,0.35);
+      letter-spacing: 0.3px;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .btn-add-event:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(200,164,74,0.45); }
+
+    /* ── Holiday Legend Strip ─────────────────────────────────── */
+    .holiday-legend-strip {
+      border-top: 1px solid #edf2fb;
+      padding: 8px 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .legend-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: #8899aa;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-right: 4px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: #556;
+      font-weight: 600;
+    }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    /* ── MONTH VIEW ─────────────────────────────────────────── */
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(26,58,107,0.18), 0 3px 10px rgba(26,58,107,0.09);
+      border: 1px solid #c0d0e8;
+    }
+    .month-day-header {
+      background: linear-gradient(180deg, #0e2248 0%, #1a3a6b 100%);
+      color: rgba(255,255,255,0.93);
+      text-align: center;
+      padding: 14px 4px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.3px;
+    }
+    .month-day-header.sun-hdr { color: #ffc5c5; background: linear-gradient(180deg, #7a1010 0%, #961414 100%); }
+    .month-day-header.sat-hdr { color: #a8c0ff; background: linear-gradient(180deg, #0c1c46 0%, #162c66 100%); }
+    .month-cell {
+      background: #fff;
+      border-right: 1px solid #dde8f4;
+      border-bottom: 1px solid #dde8f4;
+      min-height: 118px;
+      padding: 8px 8px 6px;
+      cursor: pointer;
+      transition: background 0.15s, box-shadow 0.15s;
+      position: relative;
+    }
+    .month-cell:nth-child(7n) { border-right: none; }
+    .month-cell:hover { background: #ecf2ff; box-shadow: inset 0 0 0 1.5px rgba(26,58,107,0.22); }
+    .month-cell.other-month { background: #f2f5fb; }
+    .month-cell.other-month .cell-day-num { color: #c8d4e8; }
+    .month-cell.sunday-cell { background: linear-gradient(170deg, #fff4f3 0%, #fff0ee 100%); }
+    .month-cell.sunday-cell:hover { background: #ffe3e1; }
+    .month-cell.sunday-cell::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #e74c3c90, #e74c3c30, transparent); pointer-events: none; }
+    .month-cell.saturday-cell { background: linear-gradient(170deg, #f5f7ff 0%, #f2f5ff 100%); }
+    .month-cell.saturday-cell:hover { background: #e5eaff; }
+    .month-cell.saturday-cell::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #2a5fb090, #2a5fb030, transparent); pointer-events: none; }
+    .month-cell.today { background: linear-gradient(150deg, #dce8ff 0%, #e8f1ff 50%, #f2f7ff 100%); box-shadow: inset 0 0 0 2.5px #1a3a6b; }
+    .month-cell.today:hover { background: linear-gradient(150deg, #cfdfff 0%, #dbe8ff 100%); }
+    .month-cell.today::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #1a3a6b, #4a7ad4); pointer-events: none; }
+    .month-cell.holiday-regular { background: linear-gradient(170deg, #fff4f3 0%, #fff1ef 100%); }
+    .month-cell.holiday-special { background: linear-gradient(170deg, #fffdf0 0%, #fffbeb 100%); }
+    .month-cell.holiday-regular:hover { background: #ffe2df; }
+    .month-cell.holiday-special:hover { background: #fff3cc; }
+
+    .cell-day-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      min-height: 36px;
+    }
+    .cell-day-num {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1a3a6b;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      flex-shrink: 0;
+      line-height: 1;
+      transition: background 0.12s, color 0.12s;
+    }
+    .month-cell:hover .cell-day-num { background: rgba(26,58,107,0.07); }
+    .month-cell.today .cell-day-num {
+      background: var(--accent-color);
+      color: #fff;
+      box-shadow: 0 3px 12px rgba(200,164,74,0.6), 0 1px 4px rgba(200,164,74,0.4);
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .month-cell.today:hover .cell-day-num { background: #b8860b; box-shadow: 0 4px 16px rgba(200,164,74,0.7); }
+    .month-cell.sunday-cell .cell-day-num { color: #b91c1c; font-weight: 800; }
+    .month-cell.sunday-cell.other-month .cell-day-num { color: #dea0a0; font-weight: 500; }
+    .month-cell.saturday-cell .cell-day-num { color: #2244a8; font-weight: 700; }
+    .month-cell.saturday-cell.other-month .cell-day-num { color: #a0b0d8; font-weight: 500; }
+
+    .cell-holiday-chip {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 20px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: calc(100% - 30px);
+      line-height: 1.6;
+    }
+    .chip-regular { background: #ffd6d6; color: #b91c1c; border: 1px solid #fbb; }
+    .chip-special { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+
+    .cell-events-area { }
+    .cell-event-pill {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 20px;
+      font-size: 10.5px;
+      color: #fff;
+      margin-bottom: 2px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 700;
+      transition: opacity 0.1s, transform 0.1s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.18);
+    }
+    .cell-event-pill:hover { opacity: 0.88; transform: translateX(1px); }
+    /* Multi-day spanning segments */
+    .cell-event-pill.pill-start {
+      border-radius: 20px 0 0 20px;
+      margin-right: -9px;
+      padding-right: 3px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.18);
+    }
+    .cell-event-pill.pill-mid {
+      border-radius: 0;
+      margin-left: -8px;
+      margin-right: -9px;
+      padding-left: 3px;
+      padding-right: 3px;
+      box-shadow: none;
+    }
+    .cell-event-pill.pill-end {
+      border-radius: 0 20px 20px 0;
+      margin-left: -8px;
+      padding-left: 3px;
+      box-shadow: none;
+    }
+    .cell-event-pill .pill-dot {
+      width: 5px;
+      height: 5px;
+      background: rgba(255,255,255,0.7);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .cell-more {
+      font-size: 10px;
+      color: #7a8faa;
+      font-weight: 700;
+      padding-left: 4px;
+      margin-top: 1px;
+    }
+
+    /* ── DAY VIEW ─────────────────────────────────────────────── */
+    .day-view-layout {
+      display: grid;
+      grid-template-columns: 1fr 260px;
+      gap: 16px;
+      align-items: start;
+    }
+    .day-main-card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(26,58,107,0.1);
+      overflow: hidden;
+      border: 1px solid #dce7f5;
+    }
+    .day-header {
+      background: linear-gradient(135deg, #1a3a6b 0%, #1e4d8c 100%);
+      color: #fff;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .day-header-left { flex: 1; }
+    .day-header-dayname {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 3px;
+    }
+    .day-header-date {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .day-header-month {
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.7);
+      margin-top: 3px;
+    }
+    .day-header-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+    .day-today-badge {
+      background: var(--accent-color);
+      color: #fff;
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+    .day-holiday-banner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .day-holiday-banner.regular { background: #fff5f5; color: #b91c1c; border-bottom: 1.5px solid #fecaca; }
+    .day-holiday-banner.special { background: #fffbeb; color: #92400e; border-bottom: 1.5px solid #fde68a; }
+    .day-event-list { padding: 16px 18px; }
+    .day-event-item {
+      display: flex;
+      gap: 14px;
+      padding: 13px 16px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      border-left: 4px solid;
+      background: #f8faff;
+      transition: transform 0.12s, box-shadow 0.12s;
+      cursor: pointer;
+      border: 1px solid #e8eef8;
+      border-left-width: 4px;
+    }
+    .day-event-item:hover {
+      transform: translateX(3px);
+      box-shadow: 0 4px 14px rgba(26,58,107,0.1);
+      background: #f2f7ff;
+    }
+    .day-event-item.ev-ongoing {
+      background: linear-gradient(135deg, #f0fff4, #e8fdf0);
+      box-shadow: 0 2px 14px rgba(34,197,94,0.15);
+    }
+    .day-event-item.ev-done {
+      background: #f5f7fa;
+      opacity: 0.7;
+    }
+    .day-event-item.ev-done .day-event-title { text-decoration: line-through; color: #94a3b8; }
+    .day-event-title-row {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 3px;
+    }
+    .day-event-title-row .day-event-title { margin-bottom: 0; }
+    .ev-status-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10px; font-weight: 800; padding: 2px 8px;
+      border-radius: 20px; text-transform: uppercase; letter-spacing: 0.4px; flex-shrink: 0;
+    }
+    .ev-status-ongoing { background:#dcfce7; color:#16a34a; border:1px solid #86efac; }
+    .ev-status-done    { background:#f1f5f9; color:#64748b; border:1px solid #cbd5e1; }
+    .pulse-dot {
+      width:7px; height:7px; background:#22c55e; border-radius:50%;
+      display:inline-block; flex-shrink:0;
+      animation: pulse-anim 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse-anim {
+      0%,100% { opacity:1; transform:scale(1); }
+      50%      { opacity:0.3; transform:scale(1.6); }
+    }
+    .day-event-time-col {
+      min-width: 72px;
+      font-size: 11px;
+      color: #8899bb;
+      font-weight: 700;
+      padding-top: 2px;
+      text-align: right;
+    }
+    .day-event-time-col .time-icon {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 3px;
+      text-align: center;
+    }
+    .day-event-body { flex: 1; min-width: 0; }
+    .day-event-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #1a2a4a;
+      margin-bottom: 3px;
+    }
+    .day-event-desc { font-size: 12px; color: #7a8faa; margin-bottom: 5px; line-height: 1.4; }
+    .day-event-actions { position: relative; flex-shrink: 0; }
+    .day-ev-opt-btn {
+      background: #fff;
+      border: 1px solid #dce7f5;
+      border-radius: 8px;
+      width: 30px; height: 30px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      color: #5a7aaa;
+      font-size: 15px;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .day-ev-opt-btn:hover { background: #1a3a6b; color: #fff; border-color: #1a3a6b; }
+    .day-ev-opt-menu {
+      display: none;
+      position: fixed;
+      background: #fff;
+      border: 1px solid #dce7f5;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(26,58,107,0.15);
+      min-width: 130px;
+      z-index: 9999;
+      overflow: hidden;
+    }
+    .day-ev-opt-menu.open { display: block; }
+    .day-ev-opt-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 14px;
+      font-size: 12px; font-weight: 600;
+      cursor: pointer;
+      color: #1a2a4a;
+      transition: background 0.12s;
+    }
+    .day-ev-opt-item:hover { background: #f0f5ff; }
+    .day-ev-opt-item.danger { color: #dc3545; }
+    .day-ev-opt-item.danger:hover { background: #fff5f5; }
+    .day-no-events {
+      text-align: center;
+      padding: 60px 24px;
+      color: #a0b0c8;
+    }
+    .day-no-events i { font-size: 44px; display: block; margin-bottom: 12px; opacity: 0.4; }
+    .day-no-events .no-ev-title { font-size: 15px; font-weight: 700; margin-bottom: 5px; color: #6a7f9a; }
+    .day-no-events .no-ev-sub  { font-size: 12px; }
+
+    /* ── Day sidebar mini-cal ─── */
+    .day-sidebar { display: flex; flex-direction: column; gap: 14px; }
+    .day-sidebar-card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(26,58,107,0.08);
+      overflow: hidden;
+      border: 1px solid #dce7f5;
+    }
+    .day-sidebar-header {
+      background: linear-gradient(135deg, #1a3a6b, #163266);
+      color: #fff;
+      padding: 9px 14px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .day-sidebar-body { padding: 12px; }
+    .sidebar-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+    }
+    .sidebar-mini-dh {
+      font-size: 9px;
+      text-align: center;
+      color: #9aaccc;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 3px 0;
+    }
+    .sidebar-mini-dc {
+      font-size: 11px;
+      text-align: center;
+      padding: 4px 2px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: #334;
+      font-weight: 500;
+      transition: background 0.1s;
+    }
+    .sidebar-mini-dc:hover { background: #e8edf8; }
+    .sidebar-mini-dc.smc-today {
+      background: var(--accent-color);
+      color: #fff;
+      font-weight: 800;
+      border-radius: 50%;
+    }
+    .sidebar-mini-dc.smc-selected {
+      background: var(--primary-color);
+      color: #fff;
+      font-weight: 800;
+      border-radius: 50%;
+    }
+    .sidebar-mini-dc.smc-holiday-r { color: #b91c1c; font-weight: 700; }
+    .sidebar-mini-dc.smc-holiday-s { color: #92400e; font-weight: 700; }
+    .sidebar-mini-dc.smc-has-event { text-decoration: underline; text-decoration-color: var(--primary-color); }
+    .sidebar-mini-dc.smc-other { color: #c0cad8; }
+
+    /* Upcoming holidays card */
+    .upcoming-holiday-item {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid #f0f4fb;
+      font-size: 12px;
+    }
+    .upcoming-holiday-item:last-child { border-bottom: none; }
+    .uhi-date {
+      min-width: 42px;
+      text-align: center;
+      background: #f0f5ff;
+      border-radius: 7px;
+      padding: 4px 0;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary-color);
+      line-height: 1.1;
+    }
+    .uhi-date .uhi-day { font-size: 16px; display: block; }
+    .uhi-name { font-weight: 600; color: #334; flex: 1; line-height: 1.3; }
+    .uhi-type-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+    /* ── YEAR VIEW ────────────────────────────────────────────── */
+    .year-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 1200px) { .year-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 860px)  { .year-grid { grid-template-columns: repeat(2, 1fr); } }
+    .mini-month-card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 3px 14px rgba(26,58,107,0.08);
+      border: 1px solid #dce7f5;
+      overflow: hidden;
+      cursor: pointer;
+      transition: box-shadow 0.15s, transform 0.15s;
+    }
+    .mini-month-card:hover {
+      box-shadow: 0 8px 28px rgba(26,58,107,0.16);
+      transform: translateY(-3px);
+    }
+    .mini-month-header {
+      background: linear-gradient(135deg, #1a3a6b 0%, #1e4d8c 100%);
+      color: #fff;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .mini-month-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      padding: 8px;
+      gap: 1px;
+    }
+    .mini-dh {
+      font-size: 8px;
+      text-align: center;
+      color: #aabbcc;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 3px 0;
+    }
+    .mini-dh:first-child { color: #e0a0a0; }
+    .mini-dc {
+      font-size: 10px;
+      text-align: center;
+      padding: 3px 1px;
+      border-radius: 4px;
+      cursor: pointer;
+      color: #2a3a5a;
+      font-weight: 500;
+      transition: background 0.1s;
+    }
+    .mini-dc:hover { background: #eef3ff; }
+    .mini-dc.today {
+      background: var(--accent-color);
+      color: #fff;
+      font-weight: 800;
+      border-radius: 50%;
+    }
+    .mini-dc.has-event {
+      background: #dce8ff;
+      color: var(--primary-color);
+      font-weight: 800;
+      border-radius: 4px;
+    }
+    .mini-dc.has-event.today { background: var(--accent-color); color: #fff; }
+    .mini-dc.holiday-r { color: #c0392b; font-weight: 800; }
+    .mini-dc.holiday-s { color: #c07b10; font-weight: 700; }
+    .mini-dc.holiday-r.today,
+    .mini-dc.holiday-s.today { color: #fff; }
+    .mini-dc.sun-col { color: #d4473a; }
+    .mini-dc.sun-col.today { color: #fff; }
+    .mini-dc.other-m { color: #c8d4e4 !important; font-weight: 400; }
+    .mini-month-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px 8px;
+      font-size: 10px;
+      border-top: 1px solid #f0f4fb;
+    }
+    .mini-month-footer .ev-count { color: var(--primary-color); font-weight: 700; }
+    .mini-month-footer .hol-count { color: #b91c1c; font-weight: 700; }
+    .mini-month-footer .empty-count { color: #ccc; }
+
+    /* ── EVENT TYPE BADGE ─────────────────────────────────────── */
+    .event-type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── MODAL ────────────────────────────────────────────────── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10,20,50,0.5);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(3px);
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 14px;
+      width: 520px;
+      max-width: 96vw;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+      overflow: hidden;
+      animation: modalIn 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.92) translateY(-16px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-header {
+      background: linear-gradient(135deg, #1a3a6b 0%, #1e4d8c 100%);
+      color: #fff;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h3 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: 0.2px; }
+    .modal-close-btn {
+      background: rgba(255,255,255,0.15);
+      border: none;
+      color: #fff;
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s;
+    }
+    .modal-close-btn:hover { background: rgba(255,255,255,0.3); }
+    .modal-body {
+      padding: 22px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .modal-body::-webkit-scrollbar { width: 5px; }
+    .modal-body::-webkit-scrollbar-track { background: #f0f4fb; }
+    .modal-body::-webkit-scrollbar-thumb { background: #c0cfe8; border-radius: 10px; }
+    .modal-body::-webkit-scrollbar-thumb:hover { background: #a0b8d8; }
+    .modal-section-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: #8899bb;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin: 16px 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .modal-section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #e8eef8;
+    }
+    .modal-footer {
+      padding: 14px 22px;
+      border-top: 1px solid #e8eef8;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: #f8faff;
+      flex-shrink: 0;
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #3a4a66;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .form-group label i {
+      color: var(--primary-color);
+      opacity: 0.7;
+      font-size: 11px;
+      width: 13px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    /* Type cards grid */
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .type-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 10px 6px 8px;
+      border-radius: 10px;
+      border: 2px solid #e0e8f4;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+      background: #f8faff;
+      position: relative;
+    }
+    .type-card:hover { border-color: #a0b8e0; background: #eef4ff; }
+    .type-card.selected {
+      border-color: var(--primary-color);
+      background: #e8f0ff;
+      box-shadow: 0 2px 8px rgba(26,58,107,0.18);
+    }
+    .type-card i {
+      font-size: 18px;
+      color: var(--primary-color);
+    }
+    .type-card.selected i { color: var(--primary-color); }
+    .type-card span {
+      font-size: 10px;
+      font-weight: 700;
+      color: #4a5a80;
+      text-align: center;
+      line-height: 1.2;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .type-card .type-check {
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      font-size: 9px;
+      color: var(--primary-color);
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .type-card.selected .type-check { opacity: 1; }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid #d0dced;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+      box-sizing: border-box;
+      background: #fff;
+      color: #1a2a4a;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      font-family: inherit;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(26,58,107,0.1);
+    }
+    .form-row { display: flex; gap: 12px; }
+    .form-row .form-group { flex: 1; }
+    .color-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .color-swatch {
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 2.5px solid transparent;
+      transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+    }
+    .color-swatch:hover { transform: scale(1.2); box-shadow: 0 3px 10px rgba(0,0,0,0.25); }
+    .color-swatch.selected {
+      border-color: #fff;
+      outline: 2.5px solid #333;
+      transform: scale(1.18);
+    }
+
+    /* ── Event Detail Modal ──────────────────────────────────── */
+    .event-detail-box {
+      background: #f5f8ff;
+      border-radius: 10px;
+      padding: 18px;
+      border: 1px solid #dce7f5;
+    }
+    .event-detail-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .event-detail-row:last-child { margin-bottom: 0; }
+    .event-detail-row i {
+      color: var(--primary-color);
+      width: 20px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      text-align: center;
+    }
+
+    /* ── view card wrapper ───────────────────────────────────── */
+    .view-card { background: #fff; border-radius: 12px; box-shadow: 0 4px 20px rgba(26,58,107,0.1); overflow: hidden; border: 1px solid #dce7f5; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar no-print">
+    <div class="sidebar-brand">
+      <img src="../../../assets/dmw-seal.png" alt="DMW" onerror="this.style.display='none'">
+      <div class="brand-text">
+        <div class="brand-title">DMW &ndash; CARAGA</div>
+        <div class="brand-sub">MWPTD System</div>
+        <div class="brand-caption">Protection Division</div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Main</div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html"><i class="nav-icon fas fa-house"></i> Dashboard</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Case Management</div>
+      <nav class="sidebar-nav">
+        <a href="entry-form.html" onclick="sessionStorage.removeItem('editCaseId')"><i class="nav-icon fas fa-pen-to-square"></i> New Case Entry</a>
+        <a href="cases-list.html"><i class="nav-icon fas fa-clipboard-list"></i> All Cases</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Forms</div>
+      <nav class="sidebar-nav">
+        <a href="lad-form.html"><i class="nav-icon fas fa-file-lines"></i> LAD Form</a>
+        <a href="pre-employment-form.html"><i class="nav-icon fas fa-file-lines"></i> Pre-Employment</a>
+        <a href="post-employment-form.html"><i class="nav-icon fas fa-file-lines"></i> Post-Employment</a>
+        <a href="sena-form.html"><i class="nav-icon fas fa-file-lines"></i> SENA Form</a>
+        <a href="mediation-form.html"><i class="nav-icon fas fa-file-lines"></i> Mediation Form</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Reports</div>
+      <nav class="sidebar-nav">
+        <a href="sprs-report.html"><i class="nav-icon fas fa-file-lines"></i> SPRS Report</a>
+        <a href="statistics.html"><i class="nav-icon fas fa-file-lines"></i> Statistics</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Planner</div>
+      <nav class="sidebar-nav">
+        <a href="calendar.html" class="active"><i class="nav-icon fas fa-calendar-days"></i> Calendar &amp; Events</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Documents</div>
+      <nav class="sidebar-nav">
+        <a href="files.html"><i class="nav-icon fas fa-folder-open"></i> File Management</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">System</div>
+      <nav class="sidebar-nav">
+        <a href="users.html"><i class="nav-icon fas fa-users-gear"></i> User Management</a>
+        <a href="profile.html"><i class="nav-icon fas fa-circle-user"></i> My Profile</a>
+        <a href="help.html"><i class="nav-icon fas fa-circle-question"></i> Help</a>
+      </nav>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar" id="userAvatar">?</div>
+        <div>
+          <div class="sidebar-user-name" id="sidebarUserName">Loading...</div>
+          <div class="sidebar-user-role" id="sidebarUserRole"></div>
+        </div>
+      </div>
+      <nav class="sidebar-nav" style="padding:0;">
+        <button onclick="navigate('dashboard.html')" style="color:#aac8ff;">
+          <i class="nav-icon fas fa-arrow-left"></i> Back to Dashboard
+        </button>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- TOPBAR -->
+  <div class="topbar no-print">
+    <div class="topbar-title">Calendar &amp; Events</div>
+    <div class="topbar-actions">
+      <div class="topbar-user" id="userName">Loading...</div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <main class="page-content">
+    <div id="alert" class="hidden"></div>
+
+    <!-- TOOLBAR -->
+    <div class="cal-toolbar-wrap no-print">
+      <div class="cal-toolbar">
+        <div class="cal-nav-group">
+          <button class="cal-nav-btn" onclick="navPrev()" title="Previous"><i class="fas fa-chevron-left"></i></button>
+          <button class="today-btn" onclick="goToday()">Today</button>
+          <button class="cal-nav-btn" onclick="navNext()" title="Next"><i class="fas fa-chevron-right"></i></button>
+        </div>
+        <div class="cal-title" id="calTitle">Loading...</div>
+        <div class="cal-view-tabs">
+          <button class="cal-view-tab" id="tabDay"   onclick="switchView('day')">Day</button>
+          <button class="cal-view-tab active" id="tabMonth" onclick="switchView('month')">Month</button>
+          <button class="cal-view-tab" id="tabYear"  onclick="switchView('year')">Year</button>
+        </div>
+        <button class="btn-add-event no-print" id="addEventBtn" onclick="openEventModal()" style="display:none;">
+          <i class="fas fa-plus"></i> Add Event
+        </button>
+      </div>
+      <div class="holiday-legend-strip">
+        <span class="legend-label"><i class="fas fa-flag" style="margin-right:3px;color:#c8a44a;"></i>PH Holidays</span>
+        <div class="legend-item"><div class="legend-dot" style="background:#fca5a5;"></div>Regular Holiday</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#fde68a;"></div>Special Non-Working</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#dce8ff;border:1px solid #93b6f5;"></div>Has Event</div>
+        <div class="legend-item" style="color:#c0392b;"><div class="legend-dot" style="background:#fff;border:1.5px solid #c0392b;"></div>Sunday</div>
+      </div>
+    </div>
+
+    <!-- VIEW CONTAINER -->
+    <div id="calView"></div>
+  </main>
+</div>
+
+<!-- ══ EVENT FORM MODAL ══════════════════════════════════════════ -->
+<div class="modal-overlay" id="eventModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="modalTitle"><i class="fas fa-calendar-plus" style="margin-right:8px;opacity:0.85;"></i>Add Event</h3>
+      <button class="modal-close-btn" onclick="closeEventModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label><i class="fas fa-heading"></i>Event Title <span style="color:#e53e3e;font-weight:900;">*</span></label>
+        <input type="text" id="evTitle" placeholder="Enter event title..." maxlength="200">
+      </div>
+
+      <div class="modal-section-label"><i class="fas fa-clock" style="margin-right:5px;color:#6a8cbb;"></i>Date &amp; Time</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label><i class="fas fa-calendar-day"></i>Start Date <span style="color:#e53e3e;font-weight:900;">*</span></label>
+          <input type="date" id="evDate">
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-calendar-check"></i>End Date</label>
+          <input type="date" id="evEndDate">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label><i class="fas fa-toggle-on"></i>All Day?</label>
+          <select id="evAllDay" onchange="toggleTimeRow()">
+            <option value="1">Yes — All Day</option>
+            <option value="0">No — Specify Time</option>
+          </select>
+        </div>
+        <div class="form-group"></div>
+      </div>
+      <div class="form-row" id="timeRow" style="display:none;">
+        <div class="form-group">
+          <label><i class="fas fa-hourglass-start"></i>Start Time</label>
+          <input type="time" id="evStartTime">
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-hourglass-end"></i>End Time</label>
+          <input type="time" id="evEndTime">
+        </div>
+      </div>
+
+      <div class="modal-section-label"><i class="fas fa-tag" style="margin-right:5px;color:#6a8cbb;"></i>Details</div>
+      <div class="form-group">
+        <label><i class="fas fa-layer-group"></i>Event Type</label>
+        <input type="hidden" id="evType" value="event">
+        <div class="type-grid">
+          <div class="type-card selected" onclick="selectEventType('event',this)">
+            <i class="fas fa-calendar-day"></i><span>Event</span>
+            <i class="fas fa-circle-check type-check"></i>
+          </div>
+          <div class="type-card" onclick="selectEventType('todo',this)">
+            <i class="fas fa-circle-check"></i><span>To-Do</span>
+            <i class="fas fa-circle-check type-check"></i>
+          </div>
+          <div class="type-card" onclick="selectEventType('hearing',this)">
+            <i class="fas fa-gavel"></i><span>Hearing</span>
+            <i class="fas fa-circle-check type-check"></i>
+          </div>
+          <div class="type-card" onclick="selectEventType('deadline',this)">
+            <i class="fas fa-triangle-exclamation"></i><span>Deadline</span>
+            <i class="fas fa-circle-check type-check"></i>
+          </div>
+          <div class="type-card" onclick="selectEventType('holiday',this)">
+            <i class="fas fa-umbrella-beach"></i><span>Holiday</span>
+            <i class="fas fa-circle-check type-check"></i>
+          </div>
+          <div class="type-card" onclick="selectEventType('meeting',this)">
+            <i class="fas fa-users"></i><span>Meeting</span>
+            <i class="fas fa-circle-check type-check"></i>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label><i class="fas fa-align-left"></i>Description / Notes</label>
+        <textarea id="evDesc" rows="3" placeholder="Optional description or notes..."></textarea>
+      </div>
+      <div class="form-group">
+        <label><i class="fas fa-palette"></i>Color Label</label>
+        <div class="color-row" id="colorRow"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeEventModal()"><i class="fas fa-xmark" style="margin-right:5px;"></i>Cancel</button>
+      <button class="btn btn-success" id="saveEvBtn" onclick="saveEvent()"><i class="fas fa-floppy-disk" style="margin-right:5px;"></i>Save Event</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ EVENT DETAIL MODAL ══════════════════════════════════════════ -->
+<!-- Shared event options menu (body-level, avoids z-index/stacking issues) -->
+<div id="globalEvMenu" class="day-ev-opt-menu">
+  <div class="day-ev-opt-item" id="globalEvEdit"><i class="fas fa-pen" style="width:12px;"></i> Edit</div>
+  <div class="day-ev-opt-item danger" id="globalEvDelete"><i class="fas fa-trash" style="width:12px;"></i> Delete</div>
+</div>
+
+<div class="modal-overlay" id="detailModal">
+  <div class="modal-box">
+    <div class="modal-header" id="detailModalHeader">
+      <h3 id="detailTitle"></h3>
+      <button class="modal-close-btn" onclick="closeDetailModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="event-detail-box" id="detailBody"></div>
+    </div>
+    <div class="modal-footer" id="detailFooter">
+      <button class="btn btn-secondary" onclick="closeDetailModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const { ipcRenderer } = require('electron');
+
+  const currentUser = JSON.parse(sessionStorage.getItem('currentUser') || 'null');
+  if (!currentUser) window.location.href = 'login.html';
+
+  document.getElementById('userName').textContent = currentUser.full_name;
+  document.getElementById('sidebarUserName').textContent = currentUser.full_name;
+  document.getElementById('sidebarUserRole').textContent = currentUser.role.toUpperCase();
+  document.getElementById('userAvatar').textContent = currentUser.full_name.charAt(0).toUpperCase();
+
+  const canEdit = currentUser.role === 'admin' || currentUser.role === 'conciliator';
+  if (canEdit) document.getElementById('addEventBtn').style.display = 'flex';
+
+  function navigate(page) { window.location.href = page; }
+
+  // ── State ─────────────────────────────────────────────────────────────────
+  const today = new Date();
+  let curYear  = today.getFullYear();
+  let curMonth = today.getMonth();
+  let curDay   = today.getDate();
+  let view     = 'month';
+  let allEvents = [];
+  let editingEventId = null;
+
+  const MONTH_NAMES = ['January','February','March','April','May','June',
+                       'July','August','September','October','November','December'];
+  const MONTH_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const DAY_NAMES   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+  const EVENT_COLORS = [
+    '#1a3a6b','#c8a44a','#28a745','#dc3545','#6f42c1',
+    '#17a2b8','#e67e22','#e84393','#2c7873','#555555'
+  ];
+
+  const TYPE_META = {
+    event:    { label: 'Event',              icon: 'fa-calendar-day',     bg: '#1a3a6b' },
+    todo:     { label: 'To-Do',              icon: 'fa-list-check',        bg: '#28a745' },
+    hearing:  { label: 'Hearing/Conference', icon: 'fa-gavel',             bg: '#c8a44a' },
+    deadline: { label: 'Deadline',           icon: 'fa-hourglass-end',     bg: '#dc3545' },
+    holiday:  { label: 'Holiday',            icon: 'fa-umbrella-beach',    bg: '#17a2b8' },
+    meeting:  { label: 'Meeting',            icon: 'fa-users',             bg: '#6f42c1' },
+  };
+
+  // ══════════════════════════════════════════════════════════
+  //  PHILIPPINE GOVERNMENT HOLIDAYS
+  // ══════════════════════════════════════════════════════════
+  function _pad2(n) { return String(n).padStart(2, '0'); }
+  function _ds(y, m1, d) { return `${y}-${_pad2(m1)}-${_pad2(d)}`; }
+
+  /** Meeus/Jones/Butcher Easter algorithm */
+  function computeEaster(Y) {
+    const a = Y % 19, b = Math.floor(Y / 100), c = Y % 100;
+    const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+    const g = Math.floor((b - f + 1) / 3), h = (19*a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4), k = c % 4;
+    const l = (32 + 2*e + 2*i - h - k) % 7;
+    const m = Math.floor((a + 11*h + 22*l) / 451);
+    const month = Math.floor((h + l - 7*m + 114) / 31);
+    const day   = ((h + l - 7*m + 114) % 31) + 1;
+    return new Date(Y, month - 1, day);
+  }
+
+  /** Last Monday of a given month (0-indexed) in a year */
+  function lastMondayOf(year, month0) {
+    const lastDay = new Date(year, month0 + 1, 0);
+    const dow = lastDay.getDay();
+    const diff = (dow >= 1) ? (dow - 1) : 6;
+    const lm = new Date(year, month0, lastDay.getDate() - diff);
+    return _ds(lm.getFullYear(), lm.getMonth() + 1, lm.getDate());
+  }
+
+  function getPhilippineHolidays(year) {
+    const h = [];
+    // ── Regular Holidays (fixed) ──────────────────────────────
+    h.push({ date: _ds(year,1,1),   name: "New Year's Day",         type: 'regular' });
+    h.push({ date: _ds(year,4,9),   name: "Araw ng Kagitingan",     type: 'regular' });
+    h.push({ date: _ds(year,5,1),   name: "Labor Day",              type: 'regular' });
+    h.push({ date: _ds(year,6,12),  name: "Independence Day",       type: 'regular' });
+    h.push({ date: _ds(year,11,30), name: "Bonifacio Day",          type: 'regular' });
+    h.push({ date: _ds(year,12,25), name: "Christmas Day",          type: 'regular' });
+    h.push({ date: _ds(year,12,30), name: "Rizal Day",              type: 'regular' });
+    // National Heroes Day — last Monday of August
+    h.push({ date: lastMondayOf(year, 7), name: "National Heroes Day", type: 'regular' });
+    // ── Easter-based Regular Holidays ────────────────────────
+    const easter = computeEaster(year);
+    const maundy = new Date(easter); maundy.setDate(maundy.getDate() - 3);
+    const goodFri = new Date(easter); goodFri.setDate(goodFri.getDate() - 2);
+    const blackSat = new Date(easter); blackSat.setDate(blackSat.getDate() - 1);
+    h.push({ date: _ds(maundy.getFullYear(),  maundy.getMonth()+1,  maundy.getDate()),  name: "Maundy Thursday", type: 'regular' });
+    h.push({ date: _ds(goodFri.getFullYear(), goodFri.getMonth()+1, goodFri.getDate()), name: "Good Friday",     type: 'regular' });
+    h.push({ date: _ds(blackSat.getFullYear(),blackSat.getMonth()+1,blackSat.getDate()),name: "Black Saturday",  type: 'special' });
+    // ── Special Non-Working Days (fixed) ─────────────────────
+    h.push({ date: _ds(year,2,25),  name: "EDSA People Power Anniversary", type: 'special' });
+    h.push({ date: _ds(year,8,21),  name: "Ninoy Aquino Day",              type: 'special' });
+    h.push({ date: _ds(year,11,1),  name: "All Saints' Day",               type: 'special' });
+    h.push({ date: _ds(year,11,2),  name: "All Souls' Day",                type: 'special' });
+    h.push({ date: _ds(year,12,8),  name: "Feast of Immaculate Conception",type: 'special' });
+    h.push({ date: _ds(year,12,24), name: "Christmas Eve",                 type: 'special' });
+    h.push({ date: _ds(year,12,31), name: "New Year's Eve",                type: 'special' });
+    return h;
+  }
+
+  /** Returns a holiday object for the given YYYY-MM-DD string (or null) */
+  function getHolidayForDate(ds, year) {
+    return phHolidays[year]?.find(h => h.date === ds) || null;
+  }
+
+  // Cache holidays per year
+  const phHolidays = {};
+  function ensureHolidaysFor(year) {
+    if (!phHolidays[year]) phHolidays[year] = getPhilippineHolidays(year);
+  }
+
+  // ── Helpers ───────────────────────────────────────────────────────────────
+  function showAlert(msg, type = 'success') {
+    const a = document.getElementById('alert');
+    a.className = `alert alert-${type}`;
+    a.textContent = msg;
+    a.classList.remove('hidden');
+    clearTimeout(a._t);
+    a._t = setTimeout(() => a.classList.add('hidden'), 4000);
+  }
+
+  function fmtDate(ds) {
+    if (!ds) return '—';
+    const s = typeof ds === 'string' ? ds.substring(0, 10) : ds.toISOString().substring(0, 10);
+    const [y, m, d] = s.split('-');
+    return `${MONTH_NAMES[parseInt(m) - 1]} ${parseInt(d)}, ${y}`;
+  }
+
+  function fmtTime(t) {
+    if (!t) return '';
+    const [h, m] = t.split(':');
+    const hh = parseInt(h);
+    return `${hh % 12 || 12}:${m} ${hh >= 12 ? 'PM' : 'AM'}`;
+  }
+
+  function eventDateStr(ev) {
+    if (typeof ev.event_date === 'string') return ev.event_date.substring(0, 10);
+    // Use local time components — toISOString() shifts UTC+8 dates back one day
+    const d = ev.event_date;
+    return `${d.getFullYear()}-${_pad2(d.getMonth()+1)}-${_pad2(d.getDate())}`;
+  }
+
+  function eventEndDateStr(ev) {
+    if (!ev.end_date) return eventDateStr(ev);
+    if (typeof ev.end_date === 'string') return ev.end_date.substring(0, 10);
+    const d = ev.end_date;
+    return `${d.getFullYear()}-${_pad2(d.getMonth()+1)}-${_pad2(d.getDate())}`;
+  }
+
+  function todayStr() {
+    return `${today.getFullYear()}-${_pad2(today.getMonth()+1)}-${_pad2(today.getDate())}`;
+  }
+
+  // ── Color swatches ────────────────────────────────────────────────────────
+  let selectedColor = EVENT_COLORS[0];
+  function buildColorRow() {
+    const cr = document.getElementById('colorRow');
+    cr.innerHTML = EVENT_COLORS.map(c => `
+      <div class="color-swatch${c === selectedColor ? ' selected' : ''}"
+           style="background:${c};"
+           onclick="selectColor('${c}')"
+           title="${c}"></div>
+    `).join('');
+  }
+  function selectColor(c) { selectedColor = c; buildColorRow(); }
+
+  function toggleTimeRow() {
+    document.getElementById('timeRow').style.display =
+      document.getElementById('evAllDay').value === '1' ? 'none' : 'flex';
+  }
+
+  // ── View switcher ─────────────────────────────────────────────────────────
+  function switchView(v) {
+    view = v;
+    ['day','month','year'].forEach(t => {
+      document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1))
+        .classList.toggle('active', t === v);
+    });
+    loadAndRender();
+  }
+
+  function navPrev() {
+    if (view === 'year')  { curYear--; loadAndRender(); }
+    if (view === 'month') { if (--curMonth < 0) { curMonth = 11; curYear--; } loadAndRender(); }
+    if (view === 'day')   { const d = new Date(curYear, curMonth, curDay - 1); curYear = d.getFullYear(); curMonth = d.getMonth(); curDay = d.getDate(); loadAndRender(); }
+  }
+  function navNext() {
+    if (view === 'year')  { curYear++; loadAndRender(); }
+    if (view === 'month') { if (++curMonth > 11) { curMonth = 0; curYear++; } loadAndRender(); }
+    if (view === 'day')   { const d = new Date(curYear, curMonth, curDay + 1); curYear = d.getFullYear(); curMonth = d.getMonth(); curDay = d.getDate(); loadAndRender(); }
+  }
+  function goToday() {
+    curYear = today.getFullYear(); curMonth = today.getMonth(); curDay = today.getDate();
+    loadAndRender();
+  }
+
+  // ── Load events & render ──────────────────────────────────────────────────
+  async function loadAndRender() {
+    ensureHolidaysFor(curYear);
+    updateTitle();
+    try {
+      let result;
+      if (view === 'day') {
+        const ds = `${curYear}-${_pad2(curMonth+1)}-${_pad2(curDay)}`;
+        result = await ipcRenderer.invoke('event:getByDay', { date: ds });
+      } else if (view === 'month') {
+        result = await ipcRenderer.invoke('event:getByRange', { year: curYear, month: curMonth + 1 });
+      } else {
+        result = await ipcRenderer.invoke('event:getByRange', { year: curYear, month: null });
+      }
+      allEvents = result.success ? result.data : [];
+    } catch (e) { allEvents = []; }
+    render();
+  }
+
+  function updateTitle() {
+    const el = document.getElementById('calTitle');
+    if (view === 'year')  el.innerHTML = `${curYear}`;
+    if (view === 'month') el.innerHTML = `${MONTH_NAMES[curMonth]} <span>${curYear}</span>`;
+    if (view === 'day') {
+      const d = new Date(curYear, curMonth, curDay);
+      el.innerHTML = d.toLocaleDateString('en-PH', { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+    }
+  }
+
+  function render() {
+    if (view === 'month')     renderMonth();
+    else if (view === 'day')  renderDay();
+    else                      renderYear();
+  }
+
+  // ══════════════════════════════════════════════════════════
+  //  MONTH VIEW
+  // ══════════════════════════════════════════════════════════
+  function renderMonth() {
+    const firstDay    = new Date(curYear, curMonth, 1).getDay();
+    const daysInMonth = new Date(curYear, curMonth + 1, 0).getDate();
+    const daysInPrev  = new Date(curYear, curMonth, 0).getDate();
+    const td          = todayStr();
+
+    // ── Step 1: Build raw segment map per date ──────────────────
+    const evByDate = {};
+    allEvents.forEach(ev => {
+      const startDs = eventDateStr(ev);
+      const endDs   = eventEndDateStr(ev);
+      const isMulti = startDs !== endDs;
+      const cur = new Date(startDs + 'T00:00:00');
+      const end = new Date(endDs   + 'T00:00:00');
+      while (cur <= end) {
+        const ds = `${cur.getFullYear()}-${_pad2(cur.getMonth()+1)}-${_pad2(cur.getDate())}`;
+        if (!evByDate[ds]) evByDate[ds] = [];
+        if (!isMulti) {
+          evByDate[ds].push({ ev, seg: 'single' });
+        } else {
+          const dow       = cur.getDay();
+          const isEvStart = ds === startDs;
+          const isEvEnd   = ds === endDs;
+          let seg;
+          if      (isEvStart && isEvEnd)          seg = 'single';
+          else if (isEvStart || dow === 0)        seg = 'start';
+          else if (isEvEnd   || dow === 6)        seg = 'end';
+          else                                    seg = 'mid';
+          evByDate[ds].push({ ev, seg });
+        }
+        cur.setDate(cur.getDate() + 1);
+      }
+    });
+
+    const holByDate = {};
+    (phHolidays[curYear] || []).forEach(h => { holByDate[h.date] = h; });
+
+    let html = `<div class="month-grid">`;
+    DAY_NAMES.forEach((d, i) => {
+      const cls = i === 0 ? 'sun-hdr' : i === 6 ? 'sat-hdr' : '';
+      html += `<div class="month-day-header ${cls}">${d}</div>`;
+    });
+
+    let cells = [];
+    for (let i = 0; i < firstDay; i++) cells.push({ day: daysInPrev - firstDay + 1 + i, cur: false });
+    for (let i = 1; i <= daysInMonth; i++) cells.push({ day: i, cur: true });
+    while (cells.length % 7 !== 0) cells.push({ day: cells.length - daysInMonth - firstDay + 1, cur: false });
+
+    // ── Step 2: Assign vertical slots per week row ──────────────
+    // Multi-day events get priority (longer span first) so they always
+    // occupy the same slot index across all their cells. Invisible
+    // spacer divs are placed in slots where a cell has no event.
+    const MAX_PILLS = 3;
+    const cellSlots = {}; // ds → array of {ev,seg}|null
+
+    const numRows = cells.length / 7;
+    for (let row = 0; row < numRows; row++) {
+      const seenIds  = new Set();
+      const rowEvMap = {};
+      for (let col = 0; col < 7; col++) {
+        const cell = cells[row * 7 + col];
+        if (!cell || !cell.cur) continue;
+        const ds = `${curYear}-${_pad2(curMonth+1)}-${_pad2(cell.day)}`;
+        (evByDate[ds] || []).forEach(({ ev }) => {
+          if (seenIds.has(ev.id)) return;
+          seenIds.add(ev.id);
+          const startDs = eventDateStr(ev);
+          const endDs   = eventEndDateStr(ev);
+          let sc = col, ec = col;
+          for (let c2 = 0; c2 < 7; c2++) {
+            const cell2 = cells[row * 7 + c2];
+            if (!cell2 || !cell2.cur) continue;
+            const ds2 = `${curYear}-${_pad2(curMonth+1)}-${_pad2(cell2.day)}`;
+            if (ds2 >= startDs && ds2 <= endDs) { sc = Math.min(sc, c2); ec = Math.max(ec, c2); }
+          }
+          rowEvMap[ev.id] = { ev, startCol: sc, endCol: ec };
+        });
+      }
+
+      // Sort: longer span first, then earlier start, then id
+      const rowEvList = Object.values(rowEvMap).sort((a, b) => {
+        const aSpan = a.endCol - a.startCol, bSpan = b.endCol - b.startCol;
+        if (bSpan !== aSpan) return bSpan - aSpan;
+        if (a.startCol !== b.startCol) return a.startCol - b.startCol;
+        return a.ev.id - b.ev.id;
+      });
+      rowEvList.forEach((re, i) => { re.slot = i; });
+      const maxSlot = rowEvList.length - 1;
+
+      for (let col = 0; col < 7; col++) {
+        const cell = cells[row * 7 + col];
+        if (!cell || !cell.cur) continue;
+        const ds = `${curYear}-${_pad2(curMonth+1)}-${_pad2(cell.day)}`;
+        const slotArray = [];
+        for (let slot = 0; slot <= Math.min(maxSlot, MAX_PILLS - 1); slot++) {
+          const re = rowEvList.find(r => r.slot === slot && col >= r.startCol && col <= r.endCol);
+          if (re) {
+            const entry = (evByDate[ds] || []).find(e => e.ev.id === re.ev.id);
+            slotArray.push(entry || null);
+          } else {
+            slotArray.push(null); // invisible spacer
+          }
+        }
+        cellSlots[ds] = slotArray;
+      }
+    }
+
+    // ── Step 3: Render cells ────────────────────────────────────
+    cells.forEach((cell, idx) => {
+      const ds = cell.cur
+        ? `${curYear}-${_pad2(curMonth+1)}-${_pad2(cell.day)}`
+        : null;
+      const isToday    = ds === td;
+      const hol        = ds ? (holByDate[ds] || null) : null;
+      const slots      = ds ? (cellSlots[ds] || []) : [];
+      const isSunday   = (idx % 7) === 0;
+      const isSaturday = (idx % 7) === 6;
+
+      const classes = ['month-cell'];
+      if (!cell.cur)              classes.push('other-month');
+      if (isToday)                classes.push('today');
+      if (isSunday && cell.cur)   classes.push('sunday-cell');
+      if (isSaturday && cell.cur) classes.push('saturday-cell');
+      if (hol?.type === 'regular' && cell.cur) classes.push('holiday-regular');
+      if (hol?.type === 'special' && cell.cur) classes.push('holiday-special');
+
+      // Holiday chip
+      let holHTML = '';
+      if (hol && cell.cur) {
+        const cc = hol.type === 'regular' ? 'chip-regular' : 'chip-special';
+        const shortName = hol.name.length > 20 ? hol.name.substring(0, 19) + '\u2026' : hol.name;
+        holHTML = `<div class="cell-holiday-chip ${cc}" title="${hol.name}">${shortName}</div>`;
+      }
+
+      // Event pills with slot-based alignment
+      let evHTML = '';
+      slots.forEach(entry => {
+        if (!entry) {
+          // Invisible spacer — keeps rows aligned across cells
+          evHTML += `<div class="cell-event-pill" style="visibility:hidden;pointer-events:none;box-shadow:none;">&nbsp;</div>`;
+          return;
+        }
+        const { ev, seg } = entry;
+        const showTitle = seg === 'single' || seg === 'start';
+        const pillClass = seg === 'single' ? '' : ` pill-${seg}`;
+        const dot   = showTitle ? '<span class="pill-dot"></span>' : '';
+        const label = showTitle
+          ? (ev.title.length > 17 ? ev.title.substring(0, 16) + '\u2026' : ev.title)
+          : '\u00A0';
+        evHTML += `<div class="cell-event-pill${pillClass}"
+          style="background:${ev.color || '#1a3a6b'};"
+          onclick="event.stopPropagation();showEventDetail(${ev.id})"
+          title="${ev.title}">${dot}${label}</div>`;
+      });
+      const totalEvs = ds ? (evByDate[ds] || []).length : 0;
+      if (totalEvs > MAX_PILLS) evHTML += `<div class="cell-more">+${totalEvs - MAX_PILLS} more</div>`;
+
+      html += `<div class="${classes.join(' ')}" onclick="${cell.cur ? `dayClick('${ds}')` : ''}">
+        <div class="cell-day-row">
+          <div class="cell-day-num">${cell.day}</div>
+          ${holHTML}
+        </div>
+        <div class="cell-events-area">${evHTML}</div>
+      </div>`;
+    });
+
+    html += `</div>`;
+    document.getElementById('calView').innerHTML = html;
+  }
+
+  function dayClick(ds) {
+    const [y, m, d] = ds.split('-');
+    curYear = parseInt(y); curMonth = parseInt(m) - 1; curDay = parseInt(d);
+    switchView('day');
+  }
+
+  // ══════════════════════════════════════════════════════════
+  //  DAY VIEW
+  // ══════════════════════════════════════════════════════════
+  function renderDay() {
+    const curDs  = `${curYear}-${_pad2(curMonth+1)}-${_pad2(curDay)}`;
+    const td     = todayStr();
+    const isToday = td === curDs;
+    const dow    = new Date(curYear, curMonth, curDay).getDay();
+    const hol    = getHolidayForDate(curDs, curYear);
+
+    // ── Main content ──
+    let evHTML = '';
+    if (allEvents.length === 0) {
+      evHTML = `<div class="day-no-events">
+        <i class="fas fa-calendar-xmark"></i>
+        <div class="no-ev-title">No events scheduled</div>
+        ${canEdit ? '<div class="no-ev-sub">Click <strong>Add Event</strong> above to create one.</div>' : '<div class="no-ev-sub">Nothing scheduled for this day.</div>'}
+      </div>`;
+    } else {
+      // Sort by time
+      const sorted = [...allEvents].sort((a, b) => {
+        if (a.is_all_day && !b.is_all_day) return -1;
+        if (!a.is_all_day && b.is_all_day) return 1;
+        return (a.start_time || '') < (b.start_time || '') ? -1 : 1;
+      });
+      sorted.forEach(ev => {
+        const meta    = TYPE_META[ev.event_type] || TYPE_META.event;
+        const timeStr = ev.is_all_day ? 'All Day' : `${fmtTime(ev.start_time)}${ev.end_time ? '\u2013' + fmtTime(ev.end_time) : ''}`;
+
+        // Live status — only on today's day view
+        let statusClass = '', statusBadge = '';
+        if (isToday && !ev.is_all_day && ev.start_time) {
+          const now = new Date();
+          const nowMins = now.getHours() * 60 + now.getMinutes();
+          const [sh, sm] = ev.start_time.split(':').map(Number);
+          const startMins = sh * 60 + sm;
+          const endMins   = ev.end_time
+            ? (() => { const [eh,em] = ev.end_time.split(':').map(Number); return eh*60+em; })()
+            : startMins + 60;
+          if (nowMins >= startMins && nowMins < endMins) {
+            statusClass = 'ev-ongoing';
+            statusBadge = `<span class="ev-status-badge ev-status-ongoing"><span class="pulse-dot"></span> Ongoing</span>`;
+          } else if (nowMins >= endMins) {
+            statusClass = 'ev-done';
+            statusBadge = `<span class="ev-status-badge ev-status-done"><i class="fas fa-check" style="font-size:9px;"></i> Done</span>`;
+          }
+        }
+
+        evHTML += `<div class="day-event-item ${statusClass}"
+            style="border-left-color:${ev.color || '#1a3a6b'};"
+            onclick="showEventDetail(${ev.id})">
+          <div class="day-event-time-col">
+            <i class="fas ${meta.icon} time-icon" style="color:${ev.color || '#1a3a6b'};"></i>
+            ${timeStr}
+          </div>
+          <div class="day-event-body">
+            <div class="day-event-title-row">
+              <div class="day-event-title">${ev.title}</div>
+              ${statusBadge}
+            </div>
+            ${ev.description ? `<div class="day-event-desc">${ev.description}</div>` : ''}
+            <span class="event-type-badge"
+              style="background:${ev.color||'#1a3a6b'}18;color:${ev.color||'#1a3a6b'};border:1px solid ${ev.color||'#1a3a6b'}35;">
+              <i class="fas ${meta.icon}" style="font-size:9px;"></i> ${meta.label}
+            </span>
+          </div>
+          ${canEdit ? `<div class="day-event-actions">
+            <button class="day-ev-opt-btn" onmousedown="event.stopPropagation();" onclick="event.stopPropagation();toggleEvMenu(this,${ev.id})" title="Options"><i class="fas fa-ellipsis-vertical"></i></button>
+          </div>` : ''}
+        </div>`;
+      });
+    }
+
+    const holBanner = hol
+      ? `<div class="day-holiday-banner ${hol.type}">
+          <i class="fas ${hol.type === 'regular' ? 'fa-flag' : 'fa-star'}" style="flex-shrink:0;"></i>
+          <span>${hol.type === 'regular' ? 'Regular Holiday' : 'Special Non-Working Day'} — <strong>${hol.name}</strong></span>
+        </div>` : '';
+
+    const mainCard = `
+      <div class="day-main-card">
+        <div class="day-header">
+          <div class="day-header-left">
+            <div class="day-header-dayname">${DAY_NAMES[dow]}${hol ? ' · ' + (hol.type === 'regular' ? 'Regular Holiday' : 'Special Non-Working') : ''}</div>
+            <div class="day-header-date">${curDay}</div>
+            <div class="day-header-month">${MONTH_NAMES[curMonth]} ${curYear}</div>
+          </div>
+          <div class="day-header-badges">
+            ${isToday ? '<span class="day-today-badge"><i class="fas fa-circle-dot" style="font-size:9px;margin-right:4px;"></i>Today</span>' : ''}
+            <span style="font-size:11px;opacity:0.65;">${allEvents.length} event${allEvents.length !== 1 ? 's' : ''}</span>
+          </div>
+        </div>
+        ${holBanner}
+        <div class="day-event-list">${evHTML}</div>
+      </div>`;
+
+    // ── Sidebar ──
+    const sidebar = buildDaySidebar(curDs);
+
+    document.getElementById('calView').innerHTML = `
+      <div class="day-view-layout">
+        ${mainCard}
+        ${sidebar}
+      </div>`;
+  }
+
+  function buildDaySidebar(activDs) {
+    // Mini month navigator
+    const firstDay    = new Date(curYear, curMonth, 1).getDay();
+    const daysInMonth = new Date(curYear, curMonth + 1, 0).getDate();
+    const td          = todayStr();
+    const holByDate   = {};
+    (phHolidays[curYear] || []).forEach(h => { holByDate[h.date] = h; });
+    const evByDate    = {};
+    allEvents.forEach(ev => { const ds = eventDateStr(ev); evByDate[ds] = true; });
+
+    let miniCells = DAY_NAMES.map((d, i) =>
+      `<div class="sidebar-mini-dh" style="${i===0?'color:#d4a0a0;':''}">${d.charAt(0)}</div>`
+    ).join('');
+
+    for (let i = 0; i < firstDay; i++) miniCells += `<div></div>`;
+    for (let d = 1; d <= daysInMonth; d++) {
+      const ds = `${curYear}-${_pad2(curMonth+1)}-${_pad2(d)}`;
+      const hol = holByDate[ds];
+      const cls = ['sidebar-mini-dc'];
+      if (ds === td)     cls.push('smc-today');
+      if (ds === activDs && ds !== td) cls.push('smc-selected');
+      if (hol?.type === 'regular') cls.push('smc-holiday-r');
+      else if (hol?.type === 'special') cls.push('smc-holiday-s');
+      if (evByDate[ds]) cls.push('smc-has-event');
+      miniCells += `<div class="${cls.join(' ')}" onclick="goDayFromSidebar(${curYear},${curMonth},${d})" title="${hol ? hol.name : ''}">${d}</div>`;
+    }
+
+    // Upcoming holidays in this year (next 5 from today)
+    const today0 = todayStr();
+    const upcoming = (phHolidays[curYear] || [])
+      .filter(h => h.date >= today0)
+      .sort((a, b) => a.date < b.date ? -1 : 1)
+      .slice(0, 5);
+
+    let upcomingHTML = '';
+    upcoming.forEach(h => {
+      const [, m, d] = h.date.split('-');
+      const dot = h.type === 'regular' ? '#fca5a5' : '#fde68a';
+      upcomingHTML += `<div class="upcoming-holiday-item">
+        <div class="uhi-date"><span class="uhi-day">${parseInt(d)}</span>${MONTH_SHORT[parseInt(m)-1]}</div>
+        <div class="uhi-name">${h.name}</div>
+        <div class="uhi-type-dot" style="background:${dot};border:1px solid ${dot};"></div>
+      </div>`;
+    });
+
+    return `<div class="day-sidebar">
+      <div class="day-sidebar-card">
+        <div class="day-sidebar-header"><i class="fas fa-calendar-alt" style="margin-right:6px;opacity:0.8;"></i>${MONTH_NAMES[curMonth]} ${curYear}</div>
+        <div class="day-sidebar-body">
+          <div class="sidebar-mini-grid">${miniCells}</div>
+        </div>
+      </div>
+      ${upcomingHTML ? `
+      <div class="day-sidebar-card">
+        <div class="day-sidebar-header"><i class="fas fa-flag" style="margin-right:6px;opacity:0.8;"></i>Upcoming PH Holidays</div>
+        <div class="day-sidebar-body" style="padding:10px 14px;">${upcomingHTML}</div>
+      </div>` : ''}
+    </div>`;
+  }
+
+  function goDayFromSidebar(y, m, d) { curYear = y; curMonth = m; curDay = d; loadAndRender(); }
+
+  // ══════════════════════════════════════════════════════════
+  //  YEAR VIEW
+  // ══════════════════════════════════════════════════════════
+  function renderYear() {
+    const evByDate = {};
+    allEvents.forEach(ev => { const ds = eventDateStr(ev); if (!evByDate[ds]) evByDate[ds] = 0; evByDate[ds]++; });
+    const holByDate = {};
+    (phHolidays[curYear] || []).forEach(h => { holByDate[h.date] = h; });
+    const td = todayStr();
+
+    let html = `<div class="year-grid">`;
+    for (let m = 0; m < 12; m++) {
+      const daysInMonth = new Date(curYear, m + 1, 0).getDate();
+      const firstDay    = new Date(curYear, m, 1).getDay();
+
+      let cells = [];
+      for (let i = 0; i < firstDay; i++) cells.push(null);
+      for (let i = 1; i <= daysInMonth; i++) cells.push(i);
+      while (cells.length % 7) cells.push(null);
+
+      let monthEvCount  = 0;
+      let monthHolCount = 0;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = _ds(curYear, m+1, d);
+        if (evByDate[ds]) monthEvCount += evByDate[ds];
+        if (holByDate[ds]) monthHolCount++;
+      }
+
+      let miniCells = DAY_NAMES.map((d, i) =>
+        `<div class="mini-dh">${d.charAt(0)}</div>`
+      ).join('');
+
+      cells.forEach((d, idx) => {
+        if (!d) { miniCells += `<div></div>`; return; }
+        const ds  = _ds(curYear, m+1, d);
+        const hol = holByDate[ds];
+        const isT = ds === td;
+        const cls = ['mini-dc'];
+        if ((idx % 7) === 0) cls.push('sun-col');
+        if (isT)            cls.push('today');
+        if (hol?.type === 'regular') cls.push('holiday-r');
+        else if (hol?.type === 'special') cls.push('holiday-s');
+        if (evByDate[ds])   cls.push('has-event');
+        const title = hol ? hol.name : (evByDate[ds] ? `${evByDate[ds]} event(s)` : '');
+        miniCells += `<div class="${cls.join(' ')}" onclick="event.stopPropagation();goDayFromYear(${curYear},${m},${d})" title="${title}">${d}</div>`;
+      });
+
+      const footerLeft  = monthEvCount  ? `<span class="ev-count"><i class="fas fa-circle-dot" style="font-size:8px;margin-right:2px;"></i>${monthEvCount} event${monthEvCount!==1?'s':''}</span>` : `<span class="empty-count">No events</span>`;
+      const footerRight = monthHolCount ? `<span class="hol-count"><i class="fas fa-flag" style="font-size:8px;margin-right:2px;"></i>${monthHolCount} holiday${monthHolCount!==1?'s':''}</span>` : '';
+
+      html += `<div class="mini-month-card" onclick="goMonthFromYear(${m})">
+        <div class="mini-month-header">${MONTH_NAMES[m]} ${curYear}</div>
+        <div class="mini-month-grid">${miniCells}</div>
+        <div class="mini-month-footer">${footerLeft}${footerRight}</div>
+      </div>`;
+    }
+    html += `</div>`;
+    document.getElementById('calView').innerHTML = html;
+  }
+
+  function goMonthFromYear(m) { curMonth = m; switchView('month'); }
+  function goDayFromYear(y, m, d) { curYear = y; curMonth = m; curDay = d; switchView('day'); }
+
+  // ══════════════════════════════════════════════════════════
+  //  EVENT MODAL (Add / Edit)
+  // ══════════════════════════════════════════════════════════
+  function selectEventType(type, cardEl) {
+    document.getElementById('evType').value = type;
+    document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+    if (cardEl) cardEl.classList.add('selected');
+  }
+
+  function setTypeCard(type) {
+    document.getElementById('evType').value = type;
+    document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+    const cards = document.querySelectorAll('.type-card');
+    const types = ['event','todo','hearing','deadline','holiday','meeting'];
+    const idx = types.indexOf(type);
+    if (idx >= 0 && cards[idx]) cards[idx].classList.add('selected');
+  }
+
+  function openEventModal(prefillDate) {
+    editingEventId = null;
+    document.getElementById('modalTitle').innerHTML = '<i class="fas fa-calendar-plus" style="margin-right:8px;opacity:0.8;"></i>Add New Event';
+    document.getElementById('evTitle').value = '';
+    document.getElementById('evDesc').value = '';
+    document.getElementById('evDate').value = prefillDate || (view === 'day'
+      ? `${curYear}-${_pad2(curMonth+1)}-${_pad2(curDay)}`
+      : `${today.getFullYear()}-${_pad2(today.getMonth()+1)}-${_pad2(today.getDate())}`);
+    document.getElementById('evEndDate').value = '';
+    document.getElementById('evStartTime').value = '';
+    document.getElementById('evEndTime').value = '';
+    document.getElementById('evType').value = 'event';
+    setTypeCard('event');
+    document.getElementById('evAllDay').value = '1';
+    document.getElementById('timeRow').style.display = 'none';
+    selectedColor = EVENT_COLORS[0];
+    buildColorRow();
+    document.getElementById('eventModal').classList.add('open');
+    setTimeout(() => document.getElementById('evTitle').focus(), 100);
+  }
+
+  function editEvent(id) {
+    const ev = allEvents.find(e => e.id === id);
+    if (!ev) return;
+    editingEventId = id;
+    document.getElementById('modalTitle').innerHTML = '<i class="fas fa-pen" style="margin-right:8px;opacity:0.8;"></i>Edit Event';
+    document.getElementById('evTitle').value = ev.title;
+    document.getElementById('evDesc').value = ev.description || '';
+    document.getElementById('evDate').value = eventDateStr(ev);
+    document.getElementById('evEndDate').value = ev.end_date ? (typeof ev.end_date === 'string' ? ev.end_date.substring(0,10) : ev.end_date.toISOString().substring(0,10)) : '';
+    document.getElementById('evStartTime').value = ev.start_time || '';
+    document.getElementById('evEndTime').value = ev.end_time || '';
+    document.getElementById('evType').value = ev.event_type || 'event';
+    setTypeCard(ev.event_type || 'event');
+    document.getElementById('evAllDay').value = ev.is_all_day ? '1' : '0';
+    document.getElementById('timeRow').style.display = ev.is_all_day ? 'none' : 'flex';
+    selectedColor = ev.color || EVENT_COLORS[0];
+    buildColorRow();
+    document.getElementById('eventModal').classList.add('open');
+  }
+
+  function closeEventModal() { document.getElementById('eventModal').classList.remove('open'); }
+
+  async function saveEvent() {
+    const title = document.getElementById('evTitle').value.trim();
+    if (!title) { document.getElementById('evTitle').focus(); return; }
+    const evDate = document.getElementById('evDate').value;
+    if (!evDate) { document.getElementById('evDate').focus(); return; }
+
+    const data = {
+      title,
+      description: document.getElementById('evDesc').value.trim() || null,
+      event_date:  evDate,
+      end_date:    document.getElementById('evEndDate').value || evDate,
+      start_time:  document.getElementById('evStartTime').value || null,
+      end_time:    document.getElementById('evEndTime').value || null,
+      event_type:  document.getElementById('evType').value,
+      color:       selectedColor,
+      is_all_day:  document.getElementById('evAllDay').value === '1',
+    };
+
+    const btn = document.getElementById('saveEvBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving…';
+    try {
+      let result;
+      if (editingEventId) {
+        data.updated_by = currentUser.username;
+        result = await ipcRenderer.invoke('event:update', { id: editingEventId, data });
+      } else {
+        data.created_by = currentUser.username;
+        result = await ipcRenderer.invoke('event:create', data);
+      }
+      if (result.success) {
+        closeEventModal();
+        showAlert(editingEventId ? 'Event updated successfully!' : 'Event added successfully!', 'success');
+        loadAndRender();
+      } else {
+        showAlert('Error saving event: ' + result.error, 'error');
+      }
+    } catch (e) { showAlert('Error: ' + e.message, 'error'); }
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-save"></i> Save Event';
+  }
+
+  function closeAllEvMenus() {
+    document.getElementById('globalEvMenu').classList.remove('open');
+  }
+  function toggleEvMenu(btn, id) {
+    const menu = document.getElementById('globalEvMenu');
+    const isOpen = menu.classList.contains('open');
+    closeAllEvMenus();
+    if (!isOpen) {
+      const rect = btn.getBoundingClientRect();
+      menu.style.top  = (rect.bottom + 6) + 'px';
+      menu.style.left = Math.max(4, rect.right - 130) + 'px';
+      document.getElementById('globalEvEdit').onclick   = function() { closeAllEvMenus(); editEvent(id); };
+      document.getElementById('globalEvDelete').onclick = function() { closeAllEvMenus(); deleteEvent(id); };
+      menu.classList.add('open');
+    }
+  }
+  document.addEventListener('mousedown', function(e) {
+    if (!e.target.closest('.day-event-actions') && !e.target.closest('#globalEvMenu')) closeAllEvMenus();
+  });
+
+  async function deleteEvent(id) {
+    if (!confirm('Delete this event? This cannot be undone.')) return;
+    try {
+      const result = await ipcRenderer.invoke('event:delete', id);
+      if (result.success) {
+        showAlert('Event deleted.', 'success');
+        closeDetailModal();
+        loadAndRender();
+      } else { showAlert('Error: ' + result.error, 'error'); }
+    } catch (e) { showAlert('Error: ' + e.message, 'error'); }
+  }
+
+  // ══════════════════════════════════════════════════════════
+  //  EVENT DETAIL MODAL
+  // ══════════════════════════════════════════════════════════
+  function showEventDetail(id) {
+    const ev = allEvents.find(e => e.id === id);
+    if (!ev) return;
+    const meta = TYPE_META[ev.event_type] || TYPE_META.event;
+    document.getElementById('detailModalHeader').style.background =
+      `linear-gradient(135deg, ${ev.color || '#1a3a6b'}, ${ev.color || '#1a3a6b'}cc)`;
+    document.getElementById('detailTitle').innerHTML =
+      `<i class="fas ${meta.icon}" style="margin-right:9px;opacity:0.85;"></i>${ev.title}`;
+
+    const timeStr  = ev.is_all_day ? 'All Day' : `${fmtTime(ev.start_time)}${ev.end_time ? ' – ' + fmtTime(ev.end_time) : ''}`;
+    const endDate  = eventEndDateStr(ev);
+    const startDs  = eventDateStr(ev);
+    const dateRange = (endDate && endDate !== startDs)
+      ? `${fmtDate(startDs)} – ${fmtDate(endDate)}`
+      : fmtDate(startDs);
+
+    // Check if holiday on this day
+    const hol = getHolidayForDate(startDs, parseInt(startDs.substring(0,4)));
+    const holRow = hol
+      ? `<div class="event-detail-row">
+          <i class="fas fa-flag" style="color:${hol.type==='regular'?'#c0392b':'#c07b10'};"></i>
+          <span style="color:${hol.type==='regular'?'#c0392b':'#92400e'};font-weight:700;">
+            PH ${hol.type === 'regular' ? 'Regular' : 'Special Non-Working'} Holiday — ${hol.name}
+          </span>
+        </div>` : '';
+
+    document.getElementById('detailBody').innerHTML = `
+      <div class="event-detail-row"><i class="fas fa-calendar-days"></i><span>${dateRange}</span></div>
+      <div class="event-detail-row"><i class="fas fa-clock"></i><span>${timeStr}</span></div>
+      <div class="event-detail-row"><i class="fas ${meta.icon}"></i>
+        <span><span class="event-type-badge"
+          style="background:${ev.color||'#1a3a6b'}20;color:${ev.color||'#1a3a6b'};border:1px solid ${ev.color||'#1a3a6b'}44;">
+          ${meta.label}
+        </span></span>
+      </div>
+      ${ev.description ? `<div class="event-detail-row"><i class="fas fa-note-sticky"></i><span>${ev.description}</span></div>` : ''}
+      ${holRow}
+      <div class="event-detail-row" style="margin-top:4px;"><i class="fas fa-user" style="color:#aaa;"></i>
+        <span style="font-size:11px;color:#aaa;">Created by ${ev.created_by || '—'}</span>
+      </div>
+    `;
+
+    const footer = document.getElementById('detailFooter');
+    footer.innerHTML = `<button class="btn btn-secondary" onclick="closeDetailModal()">Close</button>`;
+    if (canEdit) {
+      footer.innerHTML += `
+        <button class="btn btn-primary" onclick="closeDetailModal();editEvent(${ev.id})"><i class="fas fa-pen"></i> Edit</button>
+        <button class="btn btn-danger"  onclick="deleteEvent(${ev.id})"><i class="fas fa-trash"></i> Delete</button>`;
+    }
+    document.getElementById('detailModal').classList.add('open');
+  }
+
+  function closeDetailModal() { document.getElementById('detailModal').classList.remove('open'); }
+
+  document.getElementById('eventModal').addEventListener('click',  function(e) { if (e.target === this) closeEventModal(); });
+  document.getElementById('detailModal').addEventListener('click', function(e) { if (e.target === this) closeDetailModal(); });
+  document.getElementById('eventModal').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA' && e.target.type !== 'submit') e.preventDefault();
+  });
+
+  // ── Init ──────────────────────────────────────────────────────────────────
+  ensureHolidaysFor(curYear);
+  buildColorRow();
+  loadAndRender();
+</script>
+<script src="../scripts/sidebar-toggle.js"></script>
+</body>
+</html>

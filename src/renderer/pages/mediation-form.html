@@ -1,0 +1,761 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mediation Form - MWPTD System</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    .sena-doc {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #fff;
+      font-family: Arial, sans-serif;
+      font-size: 11px;
+      color: #000;
+      padding: 16px 20px;
+      border: 1px solid #ccc;
+    }
+    .sena-wrap {
+      display: flex;
+      border: 1.5px solid #000;
+    }
+    .sena-left {
+      flex: 0 0 62%;
+      min-width: 0;
+      border-right: 1.5px solid #000;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .sena-right {
+      flex: 0 0 38%;
+      min-width: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .sena-cell {
+      padding: 5px 9px;
+      border-bottom: 1px solid #000;
+      overflow: hidden;
+    }
+    .sena-cell.flex-grow { flex: 1; border-bottom: none; }
+    .sena-right .sena-cell:last-child { border-bottom: none; flex: 1; }
+    .sena-left-hdr {
+      text-align: center;
+      padding: 6px 9px 7px;
+      border-bottom: 1.5px solid #000;
+    }
+    .sena-left-hdr .sena-subtitle { font-size: 10.5px; font-weight: bold; }
+    .sena-left-hdr .sena-title    { font-size: 13px; font-weight: bold; margin-top: 2px; }
+    .sena-right-hdr {
+      text-align: center;
+      padding: 6px 9px 7px;
+      border-bottom: 1.5px solid #000;
+      font-weight: bold;
+      font-size: 12px;
+    }
+    .s-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+    .s-row:last-child { margin-bottom: 0; }
+    .s-lbl { font-weight: bold; font-size: 11px; white-space: nowrap; flex-shrink: 0; }
+    .s-row input[type="text"],
+    .s-row input[type="date"],
+    .s-row input[type="tel"] {
+      border: none !important;
+      border-bottom: 1px solid #000 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      outline: none;
+      background: transparent !important;
+      font-size: 11px;
+      font-family: Arial, sans-serif;
+      padding: 0 2px;
+      height: 17px;
+      min-width: 0;
+      width: auto !important;
+    }
+    .s-grow { flex: 1; min-width: 40px; }
+    .s-sm   { width: 80px; }
+    .s-md   { width: 120px; }
+    .s-chk { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; flex-shrink: 0; }
+    .s-chk input[type="checkbox"] { width: 11px; height: 11px; margin: 0; cursor: pointer; }
+    .s-chk label { font-size: 11px; margin: 0; cursor: pointer; white-space: nowrap; }
+    .relief-hdr { font-weight: bold; font-size: 11px; text-align: center; margin-bottom: 6px; }
+    .relief-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .relief-chk { flex: 0 0 195px; }
+    .relief-line { flex: 1; border: none !important; border-bottom: 1px solid #000 !important; border-radius: 0 !important; box-shadow: none !important; height: 15px; background: transparent !important; outline: none; font-size: 11px; font-family: Arial, sans-serif; padding: 0 2px; min-width: 0; width: auto !important; }
+    .cert-title { font-weight: bold; font-size: 11px; text-align: center; margin-bottom: 6px; }
+    .cert-text  { font-size: 10px; line-height: 1.55; }
+    .cert-sig   { text-align: center; margin-top: 14px; }
+    .cert-sig-name {
+      width: 200px;
+      max-width: 100%;
+      border: none !important;
+      border-bottom: 1px solid #000 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      outline: none;
+      background: transparent !important;
+      font-size: 11px;
+      font-family: Arial, sans-serif;
+      font-weight: bold;
+      text-align: center;
+      height: 18px;
+      margin-bottom: 2px;
+      padding: 0 2px 2px;
+    }
+    .cert-sig p { font-size: 10px; margin: 0; }
+    .s-rrow { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; font-size: 11px; }
+    .s-rrow label { font-size: 11px; white-space: nowrap; flex-shrink: 0; }
+    .s-rrow input[type="text"],
+    .s-rrow input[type="date"] {
+      border: none !important;
+      border-bottom: 1px solid #000 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      outline: none;
+      background: transparent !important;
+      font-size: 11px;
+      font-family: Arial, sans-serif;
+      padding: 0 2px;
+      height: 17px;
+      flex: 1;
+      min-width: 20px;
+      width: auto !important;
+    }
+    .conf-title { font-weight: bold; font-size: 11px; margin-bottom: 5px; text-align: center; }
+    .conf-line  { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; font-size: 11px; }
+    .conf-line span { font-size: 9px; width: 22px; flex-shrink: 0; }
+    .conf-line input {
+      flex: 1; border: none !important; border-bottom: 1px solid #000 !important; border-radius: 0 !important;
+      box-shadow: none !important; outline: none; background: transparent !important; font-size: 11px;
+      font-family: Arial, sans-serif; height: 17px; padding: 0 2px; min-width: 0; width: auto !important;
+    }
+    .disp-chk-row { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+    .desk-sig      { text-align: center; margin-top: 14px; }
+    .desk-sig-line {
+      width: 150px;
+      max-width: 100%;
+      border: none !important;
+      border-bottom: 1px solid #000 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      outline: none;
+      background: transparent !important;
+      font-size: 10px;
+      font-family: Arial, sans-serif;
+      font-weight: bold;
+      text-align: center;
+      height: 18px;
+      margin-bottom: 2px;
+      padding: 0 2px 2px;
+    }
+    .desk-sig p    { font-size: 10px; margin: 0; font-weight: bold; }
+    #searchStatus.status-found    { background: rgba(52,211,153,0.2); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.3); }
+    #searchStatus.status-notfound { background: rgba(252,165,165,0.2); color: #fca5a5; border: 1px solid rgba(252,165,165,0.3); }
+
+    /* ── Form Action Bar (fbar) ──────────────────────────────────────────── */
+    .fbar { background: linear-gradient(135deg, var(--primary-color) 0%, #2a5aa0 100%); border-radius: 8px; margin-bottom: 12px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .fbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .fbar-search-wrap { display: flex; align-items: center; position: relative; }
+    .fbar-toggle-btn { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.3); border-radius: 20px; padding: 6px 16px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 7px; white-space: nowrap; transition: background 0.15s; }
+    .fbar-toggle-btn:hover { background: rgba(255,255,255,0.28); }
+    .fbar-toggle-btn.fading-in { animation: fbarBtnIn 0.22s ease forwards; }
+    @keyframes fbarBtnIn { from { opacity: 0; transform: scale(0.88); } to { opacity: 1; transform: scale(1); } }
+    .fbar-input-wrap { display: none; align-items: center; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.4); border-radius: 22px; overflow: hidden; }
+    .fbar-input-wrap.expanded { display: flex; animation: fbarExpand 0.22s ease forwards; }
+    .fbar-input-wrap.collapsing { display: flex !important; animation: fbarCollapse 0.2s ease forwards; pointer-events: none; }
+    @keyframes fbarExpand { from { opacity: 0; transform: scaleX(0.75); transform-origin: left center; } to { opacity: 1; transform: scaleX(1); } }
+    @keyframes fbarCollapse { from { opacity: 1; transform: scaleX(1); transform-origin: left center; } to { opacity: 0; transform: scaleX(0.75); } }
+    .fbar-inner { background: transparent !important; border: none !important; box-shadow: none !important; outline: none !important; color: #fff; font-size: 12.5px; padding: 7px 6px; width: 200px; }
+    .fbar-inner:focus { border: none !important; box-shadow: none !important; outline: none !important; }
+    .fbar-inner::placeholder { color: rgba(255,255,255,0.5); }
+    .fbar-go-btn { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.85); border: none; border-left: 1px solid rgba(255,255,255,0.25); cursor: pointer; padding: 0 12px; font-size: 12px; align-self: stretch; transition: background 0.15s; }
+    .fbar-go-btn:hover { background: rgba(255,255,255,0.28); color: #fff; }
+    .fbar-close-btn { background: transparent; border: none; color: rgba(255,255,255,0.65); cursor: pointer; padding: 0 10px; font-size: 13px; line-height: 1; transition: color 0.15s; }
+    .fbar-close-btn:hover { color: #fff; }
+    #searchStatus { font-size: 11.5px; font-weight: 700; padding: 4px 11px; border-radius: 20px; white-space: nowrap; border: 1px solid transparent; }
+    #searchStatus:empty { display: none; }
+    .fbar-suggestions { display: none; position: absolute; top: calc(100% + 6px); left: 0; background: #fff; border: 1px solid #dde6f5; border-radius: 10px; box-shadow: 0 8px 28px rgba(10,30,80,0.15); min-width: 270px; z-index: 1000; overflow: hidden; }
+    .fbar-suggestions.open { display: block; animation: fbarExpand 0.18s ease forwards; }
+    .fbar-sug-item { display: flex; align-items: center; gap: 10px; padding: 9px 14px; font-size: 13px; color: #2c3e50; cursor: pointer; border-bottom: 1px solid #f0f4fb; transition: background 0.1s; }
+    .fbar-sug-item:last-child { border-bottom: none; }
+    .fbar-sug-item:hover, .fbar-sug-item.active { background: #eef4ff; }
+    .fbar-sug-name { font-weight: 700; flex: 1; color: #1a2a4a; }
+    .fbar-sug-id   { font-size: 11px; color: #8aa0c0; white-space: nowrap; }
+    .fbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .fbar-btn { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.28); border-radius: 20px; padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: background 0.15s; }
+    .fbar-btn:hover { background: rgba(255,255,255,0.28); }
+    .fbar-btn-pdf { background: rgba(185,28,28,0.75); border-color: rgba(185,28,28,0.8); }
+    .fbar-btn-pdf:hover { background: rgba(153,27,27,0.9); }
+    .fbar-btn-ghost { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.18); color: rgba(255,255,255,0.6); }
+    .fbar-btn-ghost:hover { background: rgba(255,255,255,0.16); color: #fff; }
+
+    @media print {
+      @page { size: A4 landscape; margin: 6mm 8mm; }
+      .no-print, .sidebar, .topbar { display: none !important; }
+      html, body { margin: 0 !important; padding: 0 !important; background: white !important; }
+      .app-shell, .page-content, .container {
+        display: block !important; margin: 0 !important; padding: 0 !important;
+        background: white !important; width: 100% !important;
+        min-height: unset !important; box-shadow: none !important;
+      }
+      .sena-doc {
+        border: none !important; width: 100% !important; max-width: 100% !important;
+        padding: 2px 4px !important; margin: 0 !important; box-sizing: border-box !important;
+      }
+      .sena-wrap { border-color: #000 !important; }
+      .sena-left { border-right-color: #000 !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar no-print">
+    <div class="sidebar-brand">
+      <img src="../../../assets/dmw-seal.png" alt="DMW" onerror="this.style.display='none'">
+      <div class="brand-text">
+        <div class="brand-title">DMW &ndash; CARAGA</div>
+        <div class="brand-sub">MWPTD System</div>
+        <div class="brand-caption">Protection Division</div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Main</div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html"><i class="nav-icon fas fa-house"></i> Dashboard</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Case Management</div>
+      <nav class="sidebar-nav">
+        <a href="entry-form.html" onclick="sessionStorage.removeItem('editCaseId')"><i class="nav-icon fas fa-pen-to-square"></i> New Case Entry</a>
+        <a href="cases-list.html"><i class="nav-icon fas fa-clipboard-list"></i> All Cases</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Forms</div>
+      <nav class="sidebar-nav">
+        <a href="lad-form.html"><i class="nav-icon fas fa-file-lines"></i> LAD Form</a>
+        <a href="pre-employment-form.html"><i class="nav-icon fas fa-file-lines"></i> Pre-Employment</a>
+        <a href="post-employment-form.html"><i class="nav-icon fas fa-file-lines"></i> Post-Employment</a>
+        <a href="sena-form.html"><i class="nav-icon fas fa-file-lines"></i> SENA Form</a>
+        <a href="mediation-form.html" class="active"><i class="nav-icon fas fa-scale-balanced"></i> Mediation Form</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Reports</div>
+      <nav class="sidebar-nav">
+        <a href="sprs-report.html"><i class="nav-icon fas fa-file-lines"></i> SPRS Report</a>
+        <a href="statistics.html"><i class="nav-icon fas fa-file-lines"></i> Statistics</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Planner</div>
+      <nav class="sidebar-nav">
+        <a href="calendar.html"><i class="nav-icon fas fa-calendar-days"></i> Calendar &amp; Events</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Documents</div>
+      <nav class="sidebar-nav">
+        <a href="files.html"><i class="nav-icon fas fa-folder-open"></i> File Management</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">System</div>
+      <nav class="sidebar-nav">
+        <a href="users.html"><i class="nav-icon fas fa-users-gear"></i> User Management</a>
+        <a href="profile.html"><i class="nav-icon fas fa-circle-user"></i> My Profile</a>
+        <a href="help.html"><i class="nav-icon fas fa-circle-question"></i> Help</a>
+      </nav>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar" id="userAvatar">?</div>
+        <div>
+          <div class="sidebar-user-name" id="sidebarUserName">Loading...</div>
+          <div class="sidebar-user-role" id="sidebarUserRole"></div>
+        </div>
+      </div>
+      <nav class="sidebar-nav" style="padding:0;">
+        <button onclick="navigate('dashboard.html')" style="color:#aac8ff;">
+          <i class="nav-icon fas fa-arrow-left"></i> Back to Dashboard
+        </button>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="topbar no-print">
+    <div class="topbar-title">Conciliation / Mediation Form</div>
+    <div class="topbar-actions">
+      <div class="topbar-user" id="userName">Loading...</div>
+    </div>
+  </div>
+
+  <main class="page-content">
+    <div class="container">
+
+      <!-- Control bar -->
+      <div class="fbar no-print">
+        <div class="fbar-left">
+          <div class="fbar-search-wrap">
+            <button class="fbar-toggle-btn" id="fbarToggleBtn" onclick="openFSearch()">
+              <i class="fas fa-search"></i> Search Case
+            </button>
+            <div class="fbar-input-wrap" id="fbarInputWrap">
+              <i class="fas fa-search" style="color:rgba(255,255,255,0.5);padding:0 4px 0 12px;font-size:11px;flex-shrink:0;"></i>
+              <input type="text" id="caseSearch" class="fbar-inner" placeholder="Case # or name..."
+                     oninput="onFSearchInput(this.value)"
+                     onkeydown="handleFSearchKey(event)">
+              <button class="fbar-close-btn" onclick="closeFSearch()" title="Close"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div class="fbar-suggestions" id="fbarSuggestions"></div>
+          </div>
+          <div id="searchStatus"></div>
+        </div>
+        <div class="fbar-actions">
+          <button class="fbar-btn" onclick="previewPdf()"><i class="fas fa-eye"></i> Preview</button>
+          <button class="fbar-btn" onclick="printForm()"><i class="fas fa-print"></i> Print</button>
+          <button class="fbar-btn fbar-btn-pdf" onclick="savePdf()"><i class="fas fa-file-pdf"></i> PDF</button>
+          <button class="fbar-btn fbar-btn-ghost" onclick="clearForm()"><i class="fas fa-trash-alt"></i> Clear</button>
+        </div>
+      </div>
+
+      <div class="sena-doc" id="senaDoc">
+        <div class="sena-wrap">
+
+          <!-- LEFT COLUMN -->
+          <div class="sena-left">
+
+            <div class="sena-left-hdr">
+              <div class="sena-subtitle">Single Entry Approach (SENA)</div>
+              <div class="sena-title">POEA CONCILIATION / MEDIATION UNIT</div>
+            </div>
+
+            <!-- DEPLOYED -->
+            <div class="sena-cell">
+              <div class="s-row">
+                <span class="s-lbl">DEPLOYED :</span>
+                <div class="s-chk"><input type="checkbox" id="chk_deployed"><label for="chk_deployed">YES</label></div>
+                <div class="s-chk" style="margin-left:16px;"><input type="checkbox" id="chk_not_deployed"><label for="chk_not_deployed">NO</label></div>
+              </div>
+            </div>
+
+            <!-- NAME -->
+            <div class="sena-cell">
+              <div class="s-row">
+                <span class="s-lbl">NAME :</span>
+                <input type="text" id="sena_name" class="s-grow">
+              </div>
+            </div>
+
+            <!-- Address / Tel -->
+            <div class="sena-cell">
+              <div class="s-row">
+                <span class="s-lbl">Address :</span>
+                <input type="text" id="sena_address" class="s-grow">
+              </div>
+              <div class="s-row" style="margin-top:3px;">
+                <span class="s-lbl">Tel. No. :</span>
+                <input type="tel" id="sena_contact" class="s-grow">
+              </div>
+            </div>
+
+            <!-- Position + Gender -->
+            <div class="sena-cell">
+              <div class="s-row">
+                <span class="s-lbl">Position :</span>
+                <input type="text" id="sena_position" class="s-grow">
+                <span class="s-lbl" style="margin-left:10px;">Gender :</span>
+                <span class="s-lbl" style="margin-left:4px; font-weight:normal;">M</span>
+                <div class="s-chk"><input type="checkbox" id="chk_male"><label for="chk_male"></label></div>
+                <span class="s-lbl" style="margin-left:8px; font-weight:normal;">F</span>
+                <div class="s-chk"><input type="checkbox" id="chk_female"><label for="chk_female"></label></div>
+              </div>
+            </div>
+
+            <!-- Jobsite -->
+            <div class="sena-cell">
+              <div class="s-row">
+                <span class="s-lbl">Jobsite :</span>
+                <input type="text" id="sena_jobsite" class="s-grow">
+              </div>
+            </div>
+
+            <!-- Duration + Length of Service -->
+            <div class="sena-cell">
+              <div class="s-row">
+                <span class="s-lbl">Duration of Contract :</span>
+                <input type="text" id="sena_contract_duration" class="s-md">
+                <span class="s-lbl" style="margin-left:12px;">Length of Service :</span>
+                <input type="text" id="sena_length_served" class="s-grow">
+              </div>
+            </div>
+
+            <!-- Agency / Employer -->
+            <div class="sena-cell">
+              <div class="s-row">
+                <span class="s-lbl">Agency / Employer :</span>
+                <input type="text" id="sena_agency" class="s-grow">
+              </div>
+            </div>
+
+            <!-- Agency Address / Tel -->
+            <div class="sena-cell">
+              <div class="s-row">
+                <span class="s-lbl">Address :</span>
+                <input type="text" id="sena_agency_address" class="s-grow">
+              </div>
+              <div class="s-row" style="margin-top:3px;">
+                <span class="s-lbl">Tel. No. :</span>
+                <input type="tel" id="sena_agency_contact" class="s-grow">
+              </div>
+            </div>
+
+            <!-- RELIEF/S PRAYED FOR -->
+            <div class="sena-cell">
+              <div class="relief-hdr">RELIEF/S PRAYED FOR</div>
+              <div class="relief-row">
+                <div class="s-chk relief-chk"><input type="checkbox" id="chk_refund_fees"><label for="chk_refund_fees">Refund of Placement Fees...etc.</label></div>
+                <div class="s-chk" style="flex-shrink:0;"><input type="checkbox" id="chk_others"><label for="chk_others">Others</label></div>
+                <input type="text" class="relief-line" id="relief_others_text">
+              </div>
+              <div class="relief-row">
+                <div class="s-chk relief-chk"><input type="checkbox" id="chk_travel_docs"><label for="chk_travel_docs">Return of Travel Documents</label></div>
+                <input type="text" class="relief-line" id="relief_travel_text">
+              </div>
+              <div class="relief-row">
+                <div class="s-chk relief-chk"><input type="checkbox" id="chk_deployment"><label for="chk_deployment">Deployment/Re-Deployment</label></div>
+                <input type="text" class="relief-line" id="relief_deployment_text">
+              </div>
+              <div class="relief-row">
+                <div class="s-chk relief-chk"><input type="checkbox" id="chk_money_claims"><label for="chk_money_claims">Payment of the Money Claims</label></div>
+                <input type="text" class="relief-line" id="relief_money_text">
+              </div>
+            </div>
+
+            <!-- CERTIFICATE OF NON-FORUM SHOPPING -->
+            <div class="sena-cell flex-grow">
+              <div class="cert-title">CERTIFICATE OF NON-FORUM SHOPPING</div>
+              <div class="cert-text">
+                This is certify that I did not file any complaint/request for Conciliation involving
+                the same cause of action before any forum.
+              </div>
+              <div class="cert-sig">
+                <input type="text" class="cert-sig-name" id="sena_sig_name">
+                <p>(Signature over printed name)</p>
+              </div>
+            </div>
+
+          </div><!-- end sena-left -->
+
+          <!-- RIGHT COLUMN -->
+          <div class="sena-right">
+
+            <div class="sena-right-hdr">POEA CONCI / SEAD</div>
+
+            <!-- Ref / Filing -->
+            <div class="sena-cell">
+              <div class="s-rrow">
+                <label>Ref. No. :</label>
+                <input type="text" id="sena_ref_no">
+              </div>
+              <div class="s-rrow">
+                <label>No. of Requesting Party :</label>
+                <input type="text" id="sena_req_party_no">
+              </div>
+              <div class="s-rrow">
+                <label>Date Filed :</label>
+                <input type="text" id="sena_date_filed" style="flex:1;min-width:0;">
+                <label style="margin-left:8px;white-space:nowrap;">Disposed :</label>
+                <input type="text" id="sena_disposed" style="flex:1;min-width:0;">
+              </div>
+            </div>
+
+            <!-- Conference Schedule -->
+            <div class="sena-cell">
+              <div class="conf-title">Conference Schedule</div>
+              <div class="conf-line"><span>1<sup>st</sup></span><input type="text" id="conf1"></div>
+              <div class="conf-line"><span>2<sup>nd</sup></span><input type="text" id="conf2"></div>
+              <div class="conf-line"><span>3<sup>rd</sup></span><input type="text" id="conf3"></div>
+            </div>
+
+            <!-- Nature -->
+            <div class="sena-cell">
+              <div class="s-rrow" style="margin-bottom:5px;">
+                <label style="font-weight:bold;">Nature :</label>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <div class="s-chk"><input type="checkbox" id="chk_rv"><label for="chk_rv">RV</label></div>
+                <div class="s-chk"><input type="checkbox" id="chk_mc"><label for="chk_mc">MC</label></div>
+                <div class="s-chk"><input type="checkbox" id="chk_nature_both"><label for="chk_nature_both">Both</label></div>
+              </div>
+            </div>
+
+            <!-- Disposition -->
+            <div class="sena-cell" style="flex:1;display:flex;flex-direction:column;">
+              <div class="s-rrow" style="margin-bottom:6px;">
+                <label style="font-weight:bold;">Disposition :</label>
+                <input type="text" id="sena_disposition">
+                <label style="margin-left:4px;">Date :</label>
+                <input type="text" id="sena_disp_date" style="width:80px;flex:none;">
+              </div>
+              <div class="disp-chk-row">
+                <div class="s-chk"><input type="checkbox" id="chk_withdrawn"><label for="chk_withdrawn">Withdrawn / Dropped</label></div>
+              </div>
+              <div class="disp-chk-row">
+                <div class="s-chk"><input type="checkbox" id="chk_docketing"><label for="chk_docketing">Referred for Docketing</label></div>
+              </div>
+              <div class="disp-chk-row">
+                <div class="s-chk"><input type="checkbox" id="chk_adj"><label for="chk_adj">Adj.</label></div>
+                <div class="s-chk" style="margin-left:8px;"><input type="checkbox" id="chk_nlrc"><label for="chk_nlrc">NLRC</label></div>
+              </div>
+              <div class="disp-chk-row">
+                <div class="s-chk"><input type="checkbox" id="chk_disp_others"><label for="chk_disp_others">Others</label></div>
+                <input type="text" id="disp_others_text" style="flex:1;border:none !important;border-bottom:1px solid #000 !important;border-radius:0 !important;box-shadow:none !important;outline:none;background:transparent !important;font-size:11px;font-family:Arial,sans-serif;height:17px;padding:0 2px;min-width:0;width:auto !important;">
+              </div>
+              <div class="disp-chk-row">
+                <div class="s-chk"><input type="checkbox" id="chk_settled"><label for="chk_settled">Settled</label></div>
+              </div>
+              <div style="margin-top:5px;display:flex;align-items:center;gap:4px;">
+                <span style="font-size:11px;font-weight:bold;white-space:nowrap;flex-shrink:0;">Amount :</span>
+                <input type="text" id="sena_amount" style="flex:1;min-width:0;border:none !important;border-bottom:1px solid #000 !important;border-radius:0 !important;box-shadow:none !important;outline:none;background:transparent !important;font-size:11px;font-family:Arial,sans-serif;height:17px;padding:0 2px;width:auto !important;">
+              </div>
+              <div class="desk-sig" style="margin-top:auto;padding-top:12px;">
+                <input type="text" class="desk-sig-line" id="sena_desk_officer_name">
+                <p>SENA Desk Officer:</p>
+              </div>
+            </div>
+
+          </div><!-- end sena-right -->
+
+        </div><!-- end sena-wrap -->
+      </div><!-- end sena-doc -->
+
+    </div>
+  </main>
+</div>
+
+<script>
+  const { ipcRenderer } = require('electron');
+  const currentUser = JSON.parse(sessionStorage.getItem('currentUser') || 'null');
+  if (!currentUser) window.location.href = 'login.html';
+
+  document.getElementById('userName').textContent        = currentUser.full_name;
+  document.getElementById('sidebarUserName').textContent = currentUser.full_name;
+  document.getElementById('sidebarUserRole').textContent = currentUser.role.toUpperCase();
+  document.getElementById('userAvatar').textContent      = currentUser.full_name.charAt(0).toUpperCase();
+
+  function navigate(page) { window.location.href = page; }
+  function logout()       { sessionStorage.clear(); window.location.href = 'login.html'; }
+
+  var _fbarSuggestions = [], _fbarSugTimer = null, _fbarSugIdx = -1;
+
+  function openFSearch() {
+    var btn = document.getElementById('fbarToggleBtn');
+    btn.classList.remove('fading-in');
+    btn.style.display = 'none';
+    document.getElementById('fbarInputWrap').classList.remove('collapsing');
+    document.getElementById('fbarInputWrap').classList.add('expanded');
+    setTimeout(function() { document.getElementById('caseSearch').focus(); }, 230);
+  }
+  function closeFSearch() {
+    hideFSuggestions();
+    var wrap = document.getElementById('fbarInputWrap');
+    var btn  = document.getElementById('fbarToggleBtn');
+    wrap.classList.add('collapsing');
+    setTimeout(function() {
+      wrap.classList.remove('expanded', 'collapsing');
+      document.getElementById('caseSearch').value = '';
+      var st = document.getElementById('searchStatus');
+      st.textContent = ''; st.className = ''; st.style.background = ''; st.style.color = '';
+      btn.style.display = '';
+      btn.classList.add('fading-in');
+      setTimeout(function() { btn.classList.remove('fading-in'); }, 250);
+    }, 200);
+  }
+  function onFSearchInput(val) {
+    clearTimeout(_fbarSugTimer);
+    _fbarSugIdx = -1;
+    if (!val.trim()) { hideFSuggestions(); return; }
+    _fbarSugTimer = setTimeout(function() { fetchFSuggestions(val.trim()); }, 220);
+  }
+  async function fetchFSuggestions(q) {
+    try {
+      var res = await ipcRenderer.invoke('case:getAll', { limit: 8, offset: 0, filters: { search: q } });
+      if (!res.success || !res.data.cases.length) { showFSuggestions([]); return; }
+      var seen = {}, items = [];
+      res.data.cases.forEach(function(c) {
+        var name = [c.first_name, c.surname].filter(Boolean).join(' ');
+        if (name && !seen[name.toLowerCase()]) {
+          seen[name.toLowerCase()] = true;
+          items.push({ id: c.id, name: name });
+        }
+      });
+      showFSuggestions(items);
+    } catch(e) { hideFSuggestions(); }
+  }
+  function showFSuggestions(items) {
+    _fbarSuggestions = items;
+    var box = document.getElementById('fbarSuggestions');
+    if (!items.length) { hideFSuggestions(); return; }
+    box.innerHTML = items.map(function(item, i) {
+      return '<div class="fbar-sug-item" onclick="pickFSuggestion(' + i + ')">' +
+        '<i class="fas fa-user" style="color:#a0b8d8;font-size:11px;flex-shrink:0;"></i>' +
+        '<span class="fbar-sug-name">' + item.name.replace(/</g, '&lt;') + '</span>' +
+        '<span class="fbar-sug-id">Case #' + item.id + '</span>' +
+      '</div>';
+    }).join('');
+    box.classList.add('open');
+  }
+  function hideFSuggestions() {
+    var box = document.getElementById('fbarSuggestions');
+    if (box) box.classList.remove('open');
+    _fbarSugIdx = -1;
+  }
+  function pickFSuggestion(idx) {
+    var item = _fbarSuggestions[idx];
+    if (!item) return;
+    document.getElementById('caseSearch').value = String(item.id);
+    hideFSuggestions();
+    lookupCase();
+  }
+  function handleFSearchKey(e) {
+    var box   = document.getElementById('fbarSuggestions');
+    var items = box.querySelectorAll('.fbar-sug-item');
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      _fbarSugIdx = Math.min(_fbarSugIdx + 1, items.length - 1);
+      items.forEach(function(el, i) { el.classList.toggle('active', i === _fbarSugIdx); });
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      _fbarSugIdx = Math.max(_fbarSugIdx - 1, 0);
+      items.forEach(function(el, i) { el.classList.toggle('active', i === _fbarSugIdx); });
+    } else if (e.key === 'Enter') {
+      if (_fbarSugIdx >= 0 && items[_fbarSugIdx]) {
+        pickFSuggestion(_fbarSugIdx);
+      } else {
+        hideFSuggestions();
+        lookupCase();
+      }
+    } else if (e.key === 'Escape') {
+      closeFSearch();
+    }
+  }
+  document.addEventListener('click', function(e) {
+    var wrap = document.getElementById('fbarInputWrap');
+    if (wrap && !wrap.contains(e.target)) hideFSuggestions();
+  });
+
+  async function lookupCase() {
+    const raw = document.getElementById('caseSearch').value.trim();
+    if (!raw) return;
+    const statusEl = document.getElementById('searchStatus');
+    statusEl.textContent = 'Searching...';
+    statusEl.className = '';
+    try {
+      let result;
+      if (/^\d+$/.test(raw)) {
+        result = await ipcRenderer.invoke('case:getById', parseInt(raw));
+      } else {
+        const allResult = await ipcRenderer.invoke('case:getAll', { limit: 1, offset: 0, filters: { search: raw } });
+        if (allResult.success && allResult.data.cases && allResult.data.cases.length > 0) {
+          result = { success: true, data: allResult.data.cases[0] };
+        } else {
+          result = { success: false };
+        }
+      }
+      if (result.success && result.data) {
+        populateForm(result.data);
+        statusEl.textContent = '\u2713 Case found: ' + result.data.first_name + ' ' + result.data.surname;
+        statusEl.className = 'status-found';
+      } else {
+        statusEl.textContent = '\u2717 No case found for: ' + raw;
+        statusEl.className = 'status-notfound';
+      }
+    } catch (err) {
+      statusEl.textContent = '\u2717 Error: ' + err.message;
+      statusEl.className = 'status-notfound';
+    }
+  }
+
+  function populateForm(c) {
+    function toDateStr(val) {
+      if (!val) return '';
+      try {
+        const s = String(val).split('T')[0];
+        const parts = s.split('-');
+        if (parts.length === 3) return parts[2] + '/' + parts[1] + '/' + parts[0];
+        return s;
+      } catch(e) { return ''; }
+    }
+    const mi = c.middle_name ? c.middle_name.charAt(0) + '.' : '';
+    const fullName = [c.first_name, mi, c.surname].filter(Boolean).join(' ');
+
+    document.getElementById('sena_name').value        = fullName;
+    document.getElementById('sena_address').value     = [c.barangay, c.municipality, c.province].filter(Boolean).join(', ');
+    document.getElementById('sena_contact').value     = c.contact_number || '';
+    document.getElementById('sena_position').value    = c.position || '';
+    document.getElementById('sena_jobsite').value     = c.jobsite || '';
+    document.getElementById('sena_agency').value      = c.philippine_recruitment_agency || '';
+    document.getElementById('sena_date_filed').value  = toDateStr(c.entry_date);
+    document.getElementById('sena_sig_name').value = fullName;
+    document.getElementById('sena_desk_officer_name').value = currentUser.full_name;
+
+    document.getElementById('chk_male').checked   = (c.sex || '').toLowerCase() === 'male';
+    document.getElementById('chk_female').checked = (c.sex || '').toLowerCase() === 'female';
+  }
+
+  function clearSearchBar() {
+    document.getElementById('caseSearch').value = '';
+    document.getElementById('searchStatus').textContent = '';
+    document.getElementById('searchStatus').className = '';
+  }
+
+  function clearForm() {
+    clearSearchBar();
+    document.querySelectorAll('#senaDoc input[type="text"], #senaDoc input[type="tel"]').forEach(el => el.value = '');
+    document.querySelectorAll('#senaDoc input[type="checkbox"]').forEach(el => el.checked = false);
+    document.getElementById('sena_sig_name').value = '';
+    document.getElementById('sena_desk_officer_name').value = currentUser.full_name;
+  }
+
+  function printForm() { window.print(); }
+
+  async function previewPdf() {
+    try {
+      const result = await ipcRenderer.invoke('preview-pdf', { landscape: true });
+      if (!result.success) alert('Could not generate preview: ' + (result.error || 'Unknown error'));
+    } catch (err) {
+      alert('Preview error: ' + err.message);
+    }
+  }
+
+  async function savePdf() {
+    const name     = document.getElementById('sena_name').value.trim();
+    const dateVal  = document.getElementById('sena_date_filed').value;
+    const datePart = dateVal ? dateVal.replace(/\//g, '') : new Date().toISOString().slice(0,10).replace(/-/g,'');
+    const filename = 'Mediation-Form' + (name ? '-' + name.replace(/[^a-zA-Z0-9 ]/g,'').replace(/\s+/g,'-') : '') + '-' + datePart + '.pdf';
+    try {
+      const result = await ipcRenderer.invoke('save-pdf', { filename, landscape: true });
+      if (result.success) {
+        alert('PDF saved successfully!\n' + result.filePath);
+      } else if (result.error) {
+        alert('Failed to save PDF: ' + result.error);
+      }
+    } catch (err) {
+      alert('Error saving PDF: ' + err.message);
+    }
+  }
+</script>
+  <script src="../scripts/sidebar-toggle.js"></script>
+</body>
+</html>

@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Post-Employment Complaint Form - MWPTD System</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    /* === PRE-EMPLOYMENT FORM STYLES === */
+    .pre-doc {
+      max-width: 760px;
+      margin: 0 auto;
+      background: #fff;
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      color: #000;
+      padding: 20px 36px 24px;
+      border: 1px solid #ccc;
+    }
+
+    /* -- Letterhead -- */
+    .pre-letterhead {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .pre-letterhead .republic  { font-size: 11px; margin-bottom: 1px; }
+    .pre-letterhead .dept      { font-size: 13px; font-weight: bold; letter-spacing: 0.3px; }
+    .pre-letterhead .region    { font-size: 12px; font-weight: bold; }
+    .pre-letterhead .contact   { font-size: 10.5px; margin-top: 2px; }
+    .pre-letterhead .email     { font-size: 10.5px; color: #1a5276; }
+
+    /* -- Form title -- */
+    .pre-form-title {
+      text-align: center;
+      font-size: 15px;
+      font-weight: bold;
+      margin: 14px 0 2px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .pre-form-subtitle {
+      text-align: center;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    /* -- Form grid: label | colon | value -- */
+    .pre-grid {
+      display: grid;
+      grid-template-columns: 168px 20px 1fr;
+      row-gap: 7px;
+      align-items: end;
+    }
+    .pre-grid .g-label {
+      font-size: 11.5px;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+    .pre-grid .g-sep {
+      font-size: 11.5px;
+      text-align: center;
+      line-height: 1.5;
+      padding-bottom: 1px;
+    }
+    .pre-grid .g-val {
+      display: flex;
+      align-items: flex-end;
+    }
+    .pre-grid .g-val input[type="text"],
+    .pre-grid .g-val input[type="date"],
+    .pre-grid .g-val input[type="tel"],
+    .pre-grid .g-val input[type="email"] {
+      border: none;
+      border-bottom: 1px solid #000;
+      border-radius: 0;
+      outline: none;
+      background: transparent;
+      font-size: 11.5px;
+      font-family: Arial, sans-serif;
+      padding: 0 2px;
+      height: 19px;
+      line-height: 1.5;
+      width: 100%;
+    }
+    /* Two-column row (Position/Work + Jobsite/Country) */
+    .pre-grid .g-two {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 168px 20px 1fr 12px 168px 20px 1fr;
+      align-items: end;
+    }
+    /* Sector checkbox row */
+    .pre-grid .g-sector {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding-bottom: 2px;
+    }
+
+    /* -- Checkboxes -- */
+    .pre-chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+    }
+    .pre-chk input[type="checkbox"] {
+      width: 11px;
+      height: 11px;
+      margin: 0;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .pre-chk label { font-size: 11.5px; cursor: pointer; margin: 0; }
+
+    /* -- Complaint lines -- */
+    .complaint-lines { margin: 4px 0 0; }
+    .complaint-line {
+      display: block;
+      width: 100%;
+      border-bottom: 1px solid #000;
+      height: 22px;
+      margin-bottom: 4px;
+    }
+    .complaint-label {
+      font-size: 11.5px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    /* -- Certification -- */
+    .pre-cert {
+      margin-top: 12px;
+      font-size: 11px;
+      line-height: 1.55;
+      text-align: justify;
+    }
+
+    /* -- Signature line -- */
+    .pre-sig-line {
+      margin-top: 22px;
+      text-align: center;
+    }
+    .pre-sig-line ._sig-space {
+      width: 240px;
+      max-width: 100%;
+      border: none !important;
+      border-bottom: 1px solid #000 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      outline: none;
+      background: transparent !important;
+      font-family: Arial, sans-serif;
+      font-size: 11px;
+      font-weight: bold;
+      text-align: center;
+      height: 18px;
+      margin-bottom: 2px;
+      padding: 0 2px 2px;
+    }
+    .pre-sig-line p { font-size: 11px; margin: 0; }
+
+    /* Status indicators */
+    #searchStatus.status-found    { background: rgba(52,211,153,0.2); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.3); }
+    #searchStatus.status-notfound { background: rgba(252,165,165,0.2); color: #fca5a5; border: 1px solid rgba(252,165,165,0.3); }
+
+    /* ── Form Action Bar (fbar) ──────────────────────────────────────────── */
+    .fbar { background: linear-gradient(135deg, var(--primary-color) 0%, #2a5aa0 100%); border-radius: 8px; margin-bottom: 12px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .fbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .fbar-search-wrap { display: flex; align-items: center; position: relative; }
+    .fbar-toggle-btn { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.3); border-radius: 20px; padding: 6px 16px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 7px; white-space: nowrap; transition: background 0.15s; }
+    .fbar-toggle-btn:hover { background: rgba(255,255,255,0.28); }
+    .fbar-toggle-btn.fading-in { animation: fbarBtnIn 0.22s ease forwards; }
+    @keyframes fbarBtnIn { from { opacity: 0; transform: scale(0.88); } to { opacity: 1; transform: scale(1); } }
+    .fbar-input-wrap { display: none; align-items: center; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.4); border-radius: 22px; overflow: hidden; }
+    .fbar-input-wrap.expanded { display: flex; animation: fbarExpand 0.22s ease forwards; }
+    .fbar-input-wrap.collapsing { display: flex !important; animation: fbarCollapse 0.2s ease forwards; pointer-events: none; }
+    @keyframes fbarExpand { from { opacity: 0; transform: scaleX(0.75); transform-origin: left center; } to { opacity: 1; transform: scaleX(1); } }
+    @keyframes fbarCollapse { from { opacity: 1; transform: scaleX(1); transform-origin: left center; } to { opacity: 0; transform: scaleX(0.75); } }
+    .fbar-inner { background: transparent !important; border: none !important; box-shadow: none !important; outline: none !important; color: #fff; font-size: 12.5px; padding: 7px 6px; width: 200px; }
+    .fbar-inner:focus { border: none !important; box-shadow: none !important; outline: none !important; }
+    .fbar-inner::placeholder { color: rgba(255,255,255,0.5); }
+    .fbar-go-btn { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.85); border: none; border-left: 1px solid rgba(255,255,255,0.25); cursor: pointer; padding: 0 12px; font-size: 12px; align-self: stretch; transition: background 0.15s; }
+    .fbar-go-btn:hover { background: rgba(255,255,255,0.28); color: #fff; }
+    .fbar-close-btn { background: transparent; border: none; color: rgba(255,255,255,0.65); cursor: pointer; padding: 0 10px; font-size: 13px; line-height: 1; transition: color 0.15s; }
+    .fbar-close-btn:hover { color: #fff; }
+    #searchStatus { font-size: 11.5px; font-weight: 700; padding: 4px 11px; border-radius: 20px; white-space: nowrap; border: 1px solid transparent; }
+    #searchStatus:empty { display: none; }
+    .fbar-suggestions { display: none; position: absolute; top: calc(100% + 6px); left: 0; background: #fff; border: 1px solid #dde6f5; border-radius: 10px; box-shadow: 0 8px 28px rgba(10,30,80,0.15); min-width: 270px; z-index: 1000; overflow: hidden; }
+    .fbar-suggestions.open { display: block; animation: fbarExpand 0.18s ease forwards; }
+    .fbar-sug-item { display: flex; align-items: center; gap: 10px; padding: 9px 14px; font-size: 13px; color: #2c3e50; cursor: pointer; border-bottom: 1px solid #f0f4fb; transition: background 0.1s; }
+    .fbar-sug-item:last-child { border-bottom: none; }
+    .fbar-sug-item:hover, .fbar-sug-item.active { background: #eef4ff; }
+    .fbar-sug-name { font-weight: 700; flex: 1; color: #1a2a4a; }
+    .fbar-sug-id   { font-size: 11px; color: #8aa0c0; white-space: nowrap; }
+    .fbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .fbar-btn { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.28); border-radius: 20px; padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: background 0.15s; }
+    .fbar-btn:hover { background: rgba(255,255,255,0.28); }
+    .fbar-btn-pdf { background: rgba(185,28,28,0.75); border-color: rgba(185,28,28,0.8); }
+    .fbar-btn-pdf:hover { background: rgba(153,27,27,0.9); }
+    .fbar-btn-ghost { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.18); color: rgba(255,255,255,0.6); }
+    .fbar-btn-ghost:hover { background: rgba(255,255,255,0.16); color: #fff; }
+
+    /* -- Print / PDF -- */
+    @media print {
+      @page { size: A4 portrait; margin: 8mm 10mm; }
+      .no-print, .sidebar, .topbar { display: none !important; }
+      html, body { margin: 0 !important; padding: 0 !important; background: white !important; }
+      .app-shell, .page-content, .container {
+        display: block !important; margin: 0 !important; padding: 0 !important;
+        background: white !important; width: 100% !important;
+        min-height: unset !important; box-shadow: none !important;
+      }
+      .pre-doc {
+        border: none !important; width: 100% !important; max-width: 100% !important;
+        padding: 4px 8px 0 8px !important; margin: 0 !important; box-sizing: border-box !important;
+      }
+      .pre-grid .g-val input { border-bottom: 1px solid #000 !important; }
+      .complaint-line { border-bottom: 1px solid #000 !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar no-print">
+    <div class="sidebar-brand">
+      <img src="../../../assets/dmw-seal.png" alt="DMW" onerror="this.style.display='none'">
+      <div class="brand-text">
+        <div class="brand-title">DMW &ndash; CARAGA</div>
+        <div class="brand-sub">MWPTD System</div>
+        <div class="brand-caption">Protection Division</div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Main</div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html"><i class="nav-icon fas fa-house"></i> Dashboard</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Case Management</div>
+      <nav class="sidebar-nav">
+        <a href="entry-form.html" onclick="sessionStorage.removeItem('editCaseId')"><i class="nav-icon fas fa-pen-to-square"></i> New Case Entry</a>
+        <a href="cases-list.html"><i class="nav-icon fas fa-clipboard-list"></i> All Cases</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Forms</div>
+      <nav class="sidebar-nav">
+        <a href="lad-form.html"><i class="nav-icon fas fa-file-lines"></i> LAD Form</a>
+        <a href="pre-employment-form.html"><i class="nav-icon fas fa-file-lines"></i> Pre-Employment</a>
+        <a href="post-employment-form.html" class="active"><i class="nav-icon fas fa-file-lines"></i> Post-Employment</a>
+        <a href="sena-form.html"><i class="nav-icon fas fa-file-lines"></i> SENA Form</a>
+        <a href="mediation-form.html"><i class="nav-icon fas fa-scale-balanced"></i> Mediation Form</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Reports</div>
+      <nav class="sidebar-nav">
+        <a href="sprs-report.html"><i class="nav-icon fas fa-file-lines"></i> SPRS Report</a>
+        <a href="statistics.html"><i class="nav-icon fas fa-file-lines"></i> Statistics</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Planner</div>
+      <nav class="sidebar-nav">
+        <a href="calendar.html"><i class="nav-icon fas fa-calendar-days"></i> Calendar &amp; Events</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Documents</div>
+      <nav class="sidebar-nav">
+        <a href="files.html"><i class="nav-icon fas fa-folder-open"></i> File Management</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">System</div>
+      <nav class="sidebar-nav">
+        <a href="users.html"><i class="nav-icon fas fa-users-gear"></i> User Management</a>
+        <a href="profile.html"><i class="nav-icon fas fa-circle-user"></i> My Profile</a>
+        <a href="help.html"><i class="nav-icon fas fa-circle-question"></i> Help</a>
+      </nav>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar" id="userAvatar">?</div>
+        <div>
+          <div class="sidebar-user-name" id="sidebarUserName">Loading...</div>
+          <div class="sidebar-user-role" id="sidebarUserRole"></div>
+        </div>
+      </div>
+      <nav class="sidebar-nav" style="padding:0;">
+        <button onclick="navigate('dashboard.html')" style="color:#aac8ff;">
+          <i class="nav-icon fas fa-arrow-left"></i> Back to Dashboard
+        </button>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- TOPBAR -->
+  <div class="topbar no-print">
+    <div class="topbar-title">Post-Employment Complaint Form</div>
+    <div class="topbar-actions">
+      <div class="topbar-user" id="userName">Loading...</div>
+    </div>
+  </div>
+
+  <!-- PAGE CONTENT -->
+  <main class="page-content">
+    <div class="container">
+
+      <!-- Control bar -->
+      <div class="fbar no-print">
+        <div class="fbar-left">
+          <div class="fbar-search-wrap">
+            <button class="fbar-toggle-btn" id="fbarToggleBtn" onclick="openFSearch()">
+              <i class="fas fa-search"></i> Search Case
+            </button>
+            <div class="fbar-input-wrap" id="fbarInputWrap">
+              <i class="fas fa-search" style="color:rgba(255,255,255,0.5);padding:0 4px 0 12px;font-size:11px;flex-shrink:0;"></i>
+              <input type="text" id="caseSearch" class="fbar-inner" placeholder="Case # or name..."
+                     oninput="onFSearchInput(this.value)"
+                     onkeydown="handleFSearchKey(event)">
+              <button class="fbar-close-btn" onclick="closeFSearch()" title="Close"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div class="fbar-suggestions" id="fbarSuggestions"></div>
+          </div>
+          <div id="searchStatus"></div>
+        </div>
+        <div class="fbar-actions">
+          <button class="fbar-btn" onclick="previewPdf()"><i class="fas fa-eye"></i> Preview</button>
+          <button class="fbar-btn" onclick="printForm()"><i class="fas fa-print"></i> Print</button>
+          <button class="fbar-btn fbar-btn-pdf" onclick="savePdf()"><i class="fas fa-file-pdf"></i> PDF</button>
+          <button class="fbar-btn fbar-btn-ghost" onclick="clearForm()"><i class="fas fa-trash-alt"></i> Clear</button>
+        </div>
+      </div>
+
+      <!-- DOCUMENT -->
+      <div class="pre-doc" id="preDoc">
+
+        <!-- LETTERHEAD -->
+        <div class="pre-letterhead">
+          <div class="republic">Republic of the Philippines</div>
+          <div class="dept">DEPARTMENT OF MIGRANT WORKERS</div>
+          <div class="region">CARAGA REGIONAL OFFICE</div>
+          <div class="contact">Tel No. (085) 815 -1708</div>
+          <div class="contact">Hotline Nos. 09076943525/09302058721</div>
+          <div class="email">Email address: dmwcaragaprotection@gmail.com</div>
+        </div>
+
+        <!-- TITLE -->
+        <div class="pre-form-title">REQUEST FOR CONCILIATION OF COMPLAINT</div>
+        <div class="pre-form-subtitle">(Post-Employment)</div>
+
+        <!-- FORM FIELDS GRID -->
+        <div class="pre-grid">
+
+          <!-- Date -->
+          <span class="g-label">Date</span>
+          <span class="g-sep">:</span>
+          <div class="g-val"><input type="date" id="pre_date" style="max-width:160px;"></div>
+
+          <!-- Name of OFW -->
+          <span class="g-label">Name of OFW</span>
+          <span class="g-sep">:</span>
+          <div class="g-val"><input type="text" id="pre_name"></div>
+
+          <!-- Address -->
+          <span class="g-label">Address</span>
+          <span class="g-sep">:</span>
+          <div class="g-val"><input type="text" id="pre_address"></div>
+
+          <!-- Civil Status -->
+          <span class="g-label">Civil Status</span>
+          <span class="g-sep">:</span>
+          <div class="g-val"><input type="text" id="pre_civil_status" style="max-width:220px;"></div>
+
+          <!-- Contact No. -->
+          <span class="g-label">Contact No.</span>
+          <span class="g-sep">:</span>
+          <div class="g-val"><input type="tel" id="pre_contact" style="max-width:220px;"></div>
+
+          <!-- Email address -->
+          <span class="g-label">Email address</span>
+          <span class="g-sep">:</span>
+          <div class="g-val"><input type="email" id="pre_email"></div>
+
+          <!-- Sector row 1 -->
+          <span class="g-label">Sector</span>
+          <span class="g-sep">:</span>
+          <div class="g-val g-sector">
+            <div class="pre-chk"><input type="checkbox" id="chk_solo_parent"><label for="chk_solo_parent">Solo Parent</label></div>
+            <div class="pre-chk"><input type="checkbox" id="chk_ip"><label for="chk_ip">IP</label></div>
+          </div>
+
+          <!-- Sector row 2 (no label) -->
+          <span></span>
+          <span></span>
+          <div class="g-val g-sector">
+            <div class="pre-chk"><input type="checkbox" id="chk_senior"><label for="chk_senior">Senior Citizen</label></div>
+            <div class="pre-chk"><input type="checkbox" id="chk_pwd"><label for="chk_pwd">PWD</label></div>
+          </div>
+
+          <!-- Position/Work -->
+          <span class="g-label">Position/Work</span>
+          <span class="g-sep">:</span>
+          <div class="g-val"><input type="text" id="pre_position"></div>
+
+          <!-- Jobsite/Country -->
+          <span class="g-label">Jobsite/Country</span>
+          <span class="g-sep">:</span>
+          <div class="g-val"><input type="text" id="pre_jobsite"></div>
+
+          <!-- Monthly Salary -->
+          <span class="g-label">Monthly Salary</span>
+          <span class="g-sep">:</span>
+          <div class="g-val"><input type="text" id="pre_salary" style="max-width:220px;"></div>
+
+          <!-- Direct Employer -->
+          <span class="g-label">Direct Employer</span>
+          <span class="g-sep">:</span>
+          <div class="g-val"><input type="text" id="pre_direct_employer"></div>
+
+          <!-- Address of Employer -->
+          <span class="g-label">Address of Employer</span>
+          <span class="g-sep">:</span>
+          <div class="g-val"><input type="text" id="pre_employer_address"></div>
+
+          <!-- Principal Agency -->
+          <span class="g-label">Principal Agency</span>
+          <span class="g-sep">:</span>
+          <div class="g-val"><input type="text" id="pre_principal_agency"></div>
+
+          <!-- Local Recruitment Agency -->
+          <span class="g-label">Local Recruitment Agency</span>
+          <span class="g-sep">:</span>
+          <div class="g-val"><input type="text" id="pre_lra"></div>
+
+        </div><!-- end pre-grid -->
+
+        <!-- COMPLAINT/S -->
+        <div class="complaint-label" style="margin-top:10px;">COMPLAINT/S &nbsp;:</div>
+        <div class="complaint-lines">
+          <span class="complaint-line"></span>
+          <span class="complaint-line"></span>
+          <span class="complaint-line"></span>
+          <span class="complaint-line"></span>
+          <span class="complaint-line"></span>
+          <span class="complaint-line"></span>
+          <span class="complaint-line"></span>
+          <span class="complaint-line"></span>
+          <span class="complaint-line"></span>
+          <span class="complaint-line"></span>
+        </div>
+
+        <!-- CERTIFICATION -->
+        <div class="pre-cert">
+          I hereby certify that the above information/narration are true and correct to the best of my knowledge,
+          information, and belief.
+        </div>
+
+        <!-- SIGNATURE -->
+        <div class="pre-sig-line">
+          <input type="text" id="pre_sig_name" class="_sig-space">
+          <p>Printed Name and Signature</p>
+        </div>
+
+      </div><!-- end pre-doc -->
+
+    </div>
+  </main>
+</div>
+
+<script>
+  const { ipcRenderer } = require('electron');
+
+  const currentUser = JSON.parse(sessionStorage.getItem('currentUser') || 'null');
+  if (!currentUser) window.location.href = 'login.html';
+
+  document.getElementById('userName').textContent        = currentUser.full_name;
+  document.getElementById('sidebarUserName').textContent = currentUser.full_name;
+  document.getElementById('sidebarUserRole').textContent = currentUser.role.toUpperCase();
+  document.getElementById('userAvatar').textContent      = currentUser.full_name.charAt(0).toUpperCase();
+  document.getElementById('pre_date').value = new Date().toISOString().split('T')[0];
+
+  function navigate(page) { window.location.href = page; }
+  function logout()       { sessionStorage.clear(); window.location.href = 'login.html'; }
+
+  var _fbarSuggestions = [], _fbarSugTimer = null, _fbarSugIdx = -1;
+
+  function openFSearch() {
+    var btn = document.getElementById('fbarToggleBtn');
+    btn.classList.remove('fading-in');
+    btn.style.display = 'none';
+    document.getElementById('fbarInputWrap').classList.remove('collapsing');
+    document.getElementById('fbarInputWrap').classList.add('expanded');
+    setTimeout(function() { document.getElementById('caseSearch').focus(); }, 230);
+  }
+  function closeFSearch() {
+    hideFSuggestions();
+    var wrap = document.getElementById('fbarInputWrap');
+    var btn  = document.getElementById('fbarToggleBtn');
+    wrap.classList.add('collapsing');
+    setTimeout(function() {
+      wrap.classList.remove('expanded', 'collapsing');
+      document.getElementById('caseSearch').value = '';
+      var st = document.getElementById('searchStatus');
+      st.textContent = ''; st.className = ''; st.style.background = ''; st.style.color = '';
+      btn.style.display = '';
+      btn.classList.add('fading-in');
+      setTimeout(function() { btn.classList.remove('fading-in'); }, 250);
+    }, 200);
+  }
+  function onFSearchInput(val) {
+    clearTimeout(_fbarSugTimer);
+    _fbarSugIdx = -1;
+    if (!val.trim()) { hideFSuggestions(); return; }
+    _fbarSugTimer = setTimeout(function() { fetchFSuggestions(val.trim()); }, 220);
+  }
+  async function fetchFSuggestions(q) {
+    try {
+      var res = await ipcRenderer.invoke('case:getAll', { limit: 8, offset: 0, filters: { search: q } });
+      if (!res.success || !res.data.cases.length) { showFSuggestions([]); return; }
+      var seen = {}, items = [];
+      res.data.cases.forEach(function(c) {
+        var name = [c.first_name, c.surname].filter(Boolean).join(' ');
+        if (name && !seen[name.toLowerCase()]) {
+          seen[name.toLowerCase()] = true;
+          items.push({ id: c.id, name: name });
+        }
+      });
+      showFSuggestions(items);
+    } catch(e) { hideFSuggestions(); }
+  }
+  function showFSuggestions(items) {
+    _fbarSuggestions = items;
+    var box = document.getElementById('fbarSuggestions');
+    if (!items.length) { hideFSuggestions(); return; }
+    box.innerHTML = items.map(function(item, i) {
+      return '<div class="fbar-sug-item" onclick="pickFSuggestion(' + i + ')">' +
+        '<i class="fas fa-user" style="color:#a0b8d8;font-size:11px;flex-shrink:0;"></i>' +
+        '<span class="fbar-sug-name">' + item.name.replace(/</g, '&lt;') + '</span>' +
+        '<span class="fbar-sug-id">Case #' + item.id + '</span>' +
+      '</div>';
+    }).join('');
+    box.classList.add('open');
+  }
+  function hideFSuggestions() {
+    var box = document.getElementById('fbarSuggestions');
+    if (box) box.classList.remove('open');
+    _fbarSugIdx = -1;
+  }
+  function pickFSuggestion(idx) {
+    var item = _fbarSuggestions[idx];
+    if (!item) return;
+    document.getElementById('caseSearch').value = String(item.id);
+    hideFSuggestions();
+    lookupCase();
+  }
+  function handleFSearchKey(e) {
+    var box   = document.getElementById('fbarSuggestions');
+    var items = box.querySelectorAll('.fbar-sug-item');
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      _fbarSugIdx = Math.min(_fbarSugIdx + 1, items.length - 1);
+      items.forEach(function(el, i) { el.classList.toggle('active', i === _fbarSugIdx); });
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      _fbarSugIdx = Math.max(_fbarSugIdx - 1, 0);
+      items.forEach(function(el, i) { el.classList.toggle('active', i === _fbarSugIdx); });
+    } else if (e.key === 'Enter') {
+      if (_fbarSugIdx >= 0 && items[_fbarSugIdx]) {
+        pickFSuggestion(_fbarSugIdx);
+      } else {
+        hideFSuggestions();
+        lookupCase();
+      }
+    } else if (e.key === 'Escape') {
+      closeFSearch();
+    }
+  }
+  document.addEventListener('click', function(e) {
+    var wrap = document.getElementById('fbarInputWrap');
+    if (wrap && !wrap.contains(e.target)) hideFSuggestions();
+  });
+
+  async function lookupCase() {
+    const raw = document.getElementById('caseSearch').value.trim();
+    if (!raw) return;
+    const statusEl = document.getElementById('searchStatus');
+    statusEl.textContent = 'Searching...';
+    statusEl.className = '';
+    try {
+      let result;
+      if (/^\d+$/.test(raw)) {
+        result = await ipcRenderer.invoke('case:getById', parseInt(raw));
+      } else {
+        const allResult = await ipcRenderer.invoke('case:getAll', { limit: 1, offset: 0, filters: { search: raw } });
+        if (allResult.success && allResult.data.cases && allResult.data.cases.length > 0) {
+          result = { success: true, data: allResult.data.cases[0] };
+        } else {
+          result = { success: false };
+        }
+      }
+      if (result.success && result.data) {
+        populateForm(result.data);
+        statusEl.textContent = '\u2713 Case found: ' + result.data.first_name + ' ' + result.data.surname;
+        statusEl.className = 'status-found';
+      } else {
+        statusEl.textContent = '\u2717 No case found for: ' + raw;
+        statusEl.className = 'status-notfound';
+      }
+    } catch (err) {
+      statusEl.textContent = '\u2717 Error: ' + err.message;
+      statusEl.className = 'status-notfound';
+    }
+  }
+
+  function populateForm(c) {
+    function toDateStr(val) {
+      if (!val) return new Date().toISOString().split('T')[0];
+      try {
+        // Parse date string directly to avoid UTC timezone offset shifting the day
+        const s = String(val).split('T')[0];
+        const parts = s.split('-');
+        if (parts.length === 3) return s;
+        return new Date(val).toLocaleDateString('en-CA');
+      } catch(e) { return new Date().toISOString().split('T')[0]; }
+    }
+    const mi = c.middle_name ? c.middle_name.charAt(0) + '.' : '';
+    const fullName = [c.first_name, mi, c.surname].filter(Boolean).join(' ');
+
+    document.getElementById('pre_date').value              = toDateStr(c.entry_date);
+    document.getElementById('pre_name').value              = fullName;
+    document.getElementById('pre_address').value           = [c.barangay, c.municipality, c.province].filter(Boolean).join(', ');
+    document.getElementById('pre_civil_status').value      = c.civil_status || '';
+    document.getElementById('pre_contact').value           = c.contact_number || '';
+    document.getElementById('pre_email').value             = c.email || '';
+    document.getElementById('pre_position').value          = c.position || '';
+    document.getElementById('pre_jobsite').value           = c.jobsite || '';
+    document.getElementById('pre_salary').value            = c.monthly_salary || '';
+    document.getElementById('pre_direct_employer').value   = c.direct_employer || '';
+    document.getElementById('pre_employer_address').value  = c.employer_address || '';
+    document.getElementById('pre_principal_agency').value  = c.principal_agency || '';
+    document.getElementById('pre_lra').value               = c.philippine_recruitment_agency || '';
+    document.getElementById('pre_sig_name').value           = fullName;
+
+    document.getElementById('chk_solo_parent').checked = !!(c.is_solo_parent);
+    document.getElementById('chk_ip').checked          = !!(c.is_ip);
+    document.getElementById('chk_senior').checked      = !!(c.is_senior_citizen);
+    document.getElementById('chk_pwd').checked         = !!(c.is_pwd);
+  }
+
+  function clearSearchBar() {
+    document.getElementById('caseSearch').value = '';
+    document.getElementById('searchStatus').textContent = '';
+    document.getElementById('searchStatus').className = '';
+  }
+
+  function clearForm() {
+    clearSearchBar();
+    document.querySelectorAll('#preDoc input[type="text"], #preDoc input[type="date"], #preDoc input[type="tel"], #preDoc input[type="email"]').forEach(el => el.value = '');
+    document.querySelectorAll('#preDoc input[type="checkbox"]').forEach(el => el.checked = false);
+    document.getElementById('pre_date').value = new Date().toISOString().split('T')[0];
+    document.getElementById('pre_sig_name').value = '';
+  }
+
+  function printForm() { window.print(); }
+
+  async function previewPdf() {
+    try {
+      const result = await ipcRenderer.invoke('preview-pdf', { landscape: false });
+      if (!result.success) alert('Could not generate preview: ' + (result.error || 'Unknown error'));
+    } catch (err) {
+      alert('Preview error: ' + err.message);
+    }
+  }
+
+  async function savePdf() {
+    const name     = document.getElementById('pre_name').value.trim();
+    const dateVal  = document.getElementById('pre_date').value;
+    const datePart = dateVal ? dateVal.replace(/-/g, '') : new Date().toISOString().slice(0,10).replace(/-/g,'');
+    const filename = 'Post-Employment-Form' + (name ? '-' + name.replace(/[^a-zA-Z0-9 ]/g,'').replace(/\s+/g,'-') : '') + '-' + datePart + '.pdf';
+    try {
+      const result = await ipcRenderer.invoke('save-pdf', { filename });
+      if (result.success) {
+        alert('PDF saved successfully!\n' + result.filePath);
+      } else if (result.error) {
+        alert('Failed to save PDF: ' + result.error);
+      }
+    } catch (err) {
+      alert('Error saving PDF: ' + err.message);
+    }
+  }
+</script>
+  <script src="../scripts/sidebar-toggle.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LAD Form - MWPTD System</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    /* === LAD FORM STYLES === */
+    .lad-doc {
+      max-width: 780px;
+      margin: 0 auto;
+      background: #fff;
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      color: #000;
+      padding: 20px 32px 20px;
+      border: 1px solid #ccc;
+    }
+
+    /* -- Letterhead -- */
+    .lad-letterhead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2.5px solid #1a3a6b;
+      padding-bottom: 10px;
+      margin-bottom: 6px;
+      gap: 6px;
+    }
+    .lad-lh-side {
+      width: 72px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .lad-lh-logo {
+      width: 62px;
+      height: 62px;
+      object-fit: contain;
+      display: block;
+    }
+    .lad-tagline {
+      font-size: 8px;
+      font-style: italic;
+      font-weight: bold;
+      color: #1a3a6b;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .lad-lh-center { text-align: center; flex: 1; padding: 0 8px; }
+    .lad-lh-center .republic { font-size: 10.5px; margin-bottom: 1px; }
+    .lad-lh-center .dept {
+      font-family: 'Old English Text MT','UnifrakturMaguntia',serif;
+      font-size: 21px;
+      font-weight: bold;
+      line-height: 1.2;
+    }
+    .lad-lh-center .region { font-size: 11px; font-weight: bold; margin-top: 2px; }
+    .lad-lh-center .address { font-size: 9px; margin-top: 2px; color: #333; }
+
+    /* -- Form title -- */
+    .lad-form-title {
+      text-align: center;
+      font-size: 13px;
+      font-weight: bold;
+      margin: 8px 0 6px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    /* -- Section headers -- */
+    .lad-section-header {
+      font-weight: bold;
+      font-size: 11px;
+      margin: 8px 0 5px;
+      text-decoration: underline;
+      letter-spacing: 0.3px;
+    }
+
+    /* -- Field rows -- */
+    .lad-field-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .lad-field {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+    }
+    .lad-field.fixed-2 { flex: 2; }
+    .lad-field.fixed-3 { flex: 3; }
+    .lad-field label {
+      white-space: nowrap;
+      font-size: 11px;
+      font-weight: normal;
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+    .lad-field input[type="text"],
+    .lad-field input[type="date"],
+    .lad-field input[type="number"],
+    .lad-field input[type="tel"] {
+      border: none;
+      border-bottom: 1px solid #000;
+      border-radius: 0;
+      outline: none;
+      flex: 1;
+      font-size: 11px;
+      font-family: Arial, sans-serif;
+      padding: 0 2px;
+      background: transparent;
+      min-width: 40px;
+      line-height: 1.4;
+      height: 18px;
+    }
+    .lad-field textarea {
+      border: none;
+      border-bottom: 1px solid #000;
+      outline: none;
+      flex: 1;
+      font-size: 11px;
+      font-family: Arial, sans-serif;
+      resize: none;
+      background: transparent;
+      overflow: hidden;
+      line-height: 1.4;
+    }
+
+    /* -- Checkbox rows -- */
+    .lad-checks {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 4px 0 2px;
+      flex-wrap: wrap;
+    }
+    .lad-chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      line-height: 1;
+    }
+    .lad-chk input[type="checkbox"] {
+      width: 11px;
+      height: 11px;
+      margin: 0;
+      flex-shrink: 0;
+      vertical-align: middle;
+      position: relative;
+      top: -0.5px;
+      cursor: pointer;
+    }
+    .lad-chk label {
+      font-size: 11px;
+      line-height: 1;
+      cursor: pointer;
+      margin: 0;
+    }
+    .lad-checks-separator {
+      display: inline-block;
+      width: 1px;
+      height: 12px;
+      background: #888;
+      margin: 0 4px;
+      vertical-align: middle;
+    }
+
+    /* -- Dividers -- */
+    .lad-divider {
+      border: none;
+      border-top: 1px dashed #777;
+      margin: 8px 0;
+    }
+    .lad-divider-solid {
+      border: none;
+      border-top: 1.5px solid #333;
+      margin: 6px 0;
+    }
+
+    /* -- MWPTD / Nature section -- */
+    .lad-mwptd-header {
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: bold;
+      margin: 3px 0 1px;
+      line-height: 1.4;
+    }
+    .lad-nature-grid {
+      display: flex;
+      gap: 0;
+      border: 1.5px solid #000;
+      margin: 5px 0;
+      overflow: visible;
+    }
+    .lad-nature-col {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 8px;
+      border-right: 1px solid #000;
+      display: flex;
+      flex-direction: column;
+      overflow: visible;
+    }
+    .lad-nature-col:last-child { border-right: none; }
+    .lad-nature-col .col-title {
+      font-weight: bold;
+      font-size: 11px;
+      margin-bottom: 5px;
+      text-decoration: underline;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: visible;
+    }
+    .lad-nature-col .lad-chk {
+      display: flex;
+      width: 100%;
+      margin-bottom: 3px;
+    }
+
+    /* -- Actions taken -- */
+    .lad-actions-row {
+      display: flex;
+      gap: 28px;
+      margin: 4px 0 6px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+    .lad-actions-col { display: flex; flex-direction: column; gap: 4px; }
+    .lad-actions-col .lad-chk { display: flex; width: 100%; }
+
+    /* -- Evaluated + Remarks -- */
+    .lad-eval-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-top: 6px;
+      gap: 20px;
+    }
+    .lad-eval-left { flex: 1.5; }
+    .lad-eval-right { flex: 1; }
+    .lad-remarks-box {
+      border: 1px solid #000;
+      min-height: 46px;
+      padding: 3px 5px;
+      font-size: 11px;
+    }
+    .lad-remarks-box textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      font-family: Arial, sans-serif;
+      font-size: 11px;
+      min-height: 40px;
+      background: transparent;
+    }
+
+    /* -- Consent / Acknowledgment -- */
+    .lad-consent {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1.5px solid #333;
+    }
+    .lad-consent-title {
+      font-weight: bold;
+      font-size: 11px;
+      text-align: center;
+      text-decoration: underline;
+      margin-bottom: 5px;
+      letter-spacing: 0.3px;
+    }
+    .lad-consent p {
+      font-size: 9px;
+      line-height: 1.45;
+      margin-bottom: 3px;
+      text-align: justify;
+    }
+    .lad-sig-line {
+      margin-top: 14px;
+      text-align: center;
+    }
+    .lad-sig-input {
+      width: 220px;
+      max-width: 100%;
+      border: none !important;
+      border-bottom: 1px solid #000 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      outline: none;
+      background: transparent !important;
+      font-family: Arial, sans-serif;
+      font-size: 11px;
+      font-weight: bold;
+      text-align: center;
+      padding: 0 2px 2px;
+      height: 18px;
+      margin-bottom: 2px;
+    }
+    .lad-sig-line ._line {
+      display: inline-block;
+      width: 220px;
+      border-bottom: 1px solid #000;
+      margin-bottom: 2px;
+    }
+    .lad-sig-line p { font-size: 10px; margin: 0; }
+
+    #searchStatus.status-found    { background: rgba(52,211,153,0.2); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.3); }
+    #searchStatus.status-notfound { background: rgba(252,165,165,0.2); color: #fca5a5; border: 1px solid rgba(252,165,165,0.3); }
+
+    /* ── Form Action Bar (fbar) ──────────────────────────────────────────── */
+    .fbar { background: linear-gradient(135deg, var(--primary-color) 0%, #2a5aa0 100%); border-radius: 8px; margin-bottom: 12px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .fbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .fbar-search-wrap { display: flex; align-items: center; position: relative; }
+    .fbar-toggle-btn { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.3); border-radius: 20px; padding: 6px 16px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 7px; white-space: nowrap; transition: background 0.15s; }
+    .fbar-toggle-btn:hover { background: rgba(255,255,255,0.28); }
+    .fbar-toggle-btn.fading-in { animation: fbarBtnIn 0.22s ease forwards; }
+    @keyframes fbarBtnIn { from { opacity: 0; transform: scale(0.88); } to { opacity: 1; transform: scale(1); } }
+    .fbar-input-wrap { display: none; align-items: center; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.4); border-radius: 22px; overflow: hidden; }
+    .fbar-input-wrap.expanded { display: flex; animation: fbarExpand 0.22s ease forwards; }
+    .fbar-input-wrap.collapsing { display: flex !important; animation: fbarCollapse 0.2s ease forwards; pointer-events: none; }
+    @keyframes fbarExpand { from { opacity: 0; transform: scaleX(0.75); transform-origin: left center; } to { opacity: 1; transform: scaleX(1); } }
+    @keyframes fbarCollapse { from { opacity: 1; transform: scaleX(1); transform-origin: left center; } to { opacity: 0; transform: scaleX(0.75); } }
+    .fbar-inner { background: transparent !important; border: none !important; box-shadow: none !important; outline: none !important; color: #fff; font-size: 12.5px; padding: 7px 6px; width: 200px; }
+    .fbar-inner:focus { border: none !important; box-shadow: none !important; outline: none !important; }
+    .fbar-inner::placeholder { color: rgba(255,255,255,0.5); }
+    .fbar-go-btn { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.85); border: none; border-left: 1px solid rgba(255,255,255,0.25); cursor: pointer; padding: 0 12px; font-size: 12px; align-self: stretch; transition: background 0.15s; }
+    .fbar-go-btn:hover { background: rgba(255,255,255,0.28); color: #fff; }
+    .fbar-close-btn { background: transparent; border: none; color: rgba(255,255,255,0.65); cursor: pointer; padding: 0 10px; font-size: 13px; line-height: 1; transition: color 0.15s; }
+    .fbar-close-btn:hover { color: #fff; }
+    #searchStatus { font-size: 11.5px; font-weight: 700; padding: 4px 11px; border-radius: 20px; white-space: nowrap; border: 1px solid transparent; }
+    #searchStatus:empty { display: none; }
+    .fbar-suggestions { display: none; position: absolute; top: calc(100% + 6px); left: 0; background: #fff; border: 1px solid #dde6f5; border-radius: 10px; box-shadow: 0 8px 28px rgba(10,30,80,0.15); min-width: 270px; z-index: 1000; overflow: hidden; }
+    .fbar-suggestions.open { display: block; animation: fbarExpand 0.18s ease forwards; }
+    .fbar-sug-item { display: flex; align-items: center; gap: 10px; padding: 9px 14px; font-size: 13px; color: #2c3e50; cursor: pointer; border-bottom: 1px solid #f0f4fb; transition: background 0.1s; }
+    .fbar-sug-item:last-child { border-bottom: none; }
+    .fbar-sug-item:hover, .fbar-sug-item.active { background: #eef4ff; }
+    .fbar-sug-name { font-weight: 700; flex: 1; color: #1a2a4a; }
+    .fbar-sug-id   { font-size: 11px; color: #8aa0c0; white-space: nowrap; }
+    .fbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .fbar-btn { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.28); border-radius: 20px; padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: background 0.15s; }
+    .fbar-btn:hover { background: rgba(255,255,255,0.28); }
+    .fbar-btn-pdf { background: rgba(185,28,28,0.75); border-color: rgba(185,28,28,0.8); }
+    .fbar-btn-pdf:hover { background: rgba(153,27,27,0.9); }
+    .fbar-btn-ghost { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.18); color: rgba(255,255,255,0.6); }
+    .fbar-btn-ghost:hover { background: rgba(255,255,255,0.16); color: #fff; }
+
+    /* Print / PDF */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 5mm 8mm;
+      }
+      .no-print, .sidebar, .topbar, .search-panel { display: none !important; }
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: white !important;
+        width: 210mm;
+      }
+      .app-shell, .page-content, .container {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: white !important;
+        width: 100% !important;
+        min-height: unset !important;
+        box-shadow: none !important;
+      }
+      .lad-doc {
+        border: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 4px 6px 0 6px !important;
+        margin: 0 auto !important;
+        box-sizing: border-box !important;
+        zoom: 0.96;
+        page-break-inside: avoid;
+      }
+      .lad-field input, .lad-field textarea { border-bottom: 1px solid #000 !important; }
+      .lad-checks-separator { background: #888 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .lad-nature-grid { border: 1.5px solid #000 !important; }
+      .lad-nature-col { border-right: 1px solid #000 !important; }
+      .lad-eval-row { margin-top: 4px !important; }
+      .lad-divider-solid { margin: 4px 0 !important; }
+      .lad-divider { margin: 5px 0 !important; }
+      .lad-consent { margin-top: 4px !important; padding-top: 4px !important; }
+      .lad-sig-line { margin-top: 8px !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar no-print">
+    <div class="sidebar-brand">
+      <img src="../../../assets/dmw-seal.png" alt="DMW" onerror="this.style.display='none'">
+      <div class="brand-text">
+        <div class="brand-title">DMW &ndash; CARAGA</div>
+        <div class="brand-sub">MWPTD System</div>
+        <div class="brand-caption">Protection Division</div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Main</div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html"><i class="nav-icon fas fa-house"></i> Dashboard</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Case Management</div>
+      <nav class="sidebar-nav">
+        <a href="entry-form.html" onclick="sessionStorage.removeItem('editCaseId')"><i class="nav-icon fas fa-pen-to-square"></i> New Case Entry</a>
+        <a href="cases-list.html"><i class="nav-icon fas fa-clipboard-list"></i> All Cases</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Forms</div>
+      <nav class="sidebar-nav">
+        <a href="lad-form.html" class="active"><i class="nav-icon fas fa-file-lines"></i> LAD Form</a>
+        <a href="pre-employment-form.html"><i class="nav-icon fas fa-file-lines"></i> Pre-Employment</a>
+        <a href="post-employment-form.html"><i class="nav-icon fas fa-file-lines"></i> Post-Employment</a>
+        <a href="sena-form.html"><i class="nav-icon fas fa-file-lines"></i> SENA Form</a>
+        <a href="mediation-form.html"><i class="nav-icon fas fa-scale-balanced"></i> Mediation Form</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Reports</div>
+      <nav class="sidebar-nav">
+        <a href="sprs-report.html"><i class="nav-icon fas fa-file-lines"></i> SPRS Report</a>
+        <a href="statistics.html"><i class="nav-icon fas fa-file-lines"></i> Statistics</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Planner</div>
+      <nav class="sidebar-nav">
+        <a href="calendar.html"><i class="nav-icon fas fa-calendar-days"></i> Calendar &amp; Events</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Documents</div>
+      <nav class="sidebar-nav">
+        <a href="files.html"><i class="nav-icon fas fa-folder-open"></i> File Management</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">System</div>
+      <nav class="sidebar-nav">
+        <a href="users.html"><i class="nav-icon fas fa-users-gear"></i> User Management</a>
+        <a href="profile.html"><i class="nav-icon fas fa-circle-user"></i> My Profile</a>
+        <a href="help.html"><i class="nav-icon fas fa-circle-question"></i> Help</a>
+      </nav>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar" id="userAvatar">?</div>
+        <div>
+          <div class="sidebar-user-name" id="sidebarUserName">Loading...</div>
+          <div class="sidebar-user-role" id="sidebarUserRole"></div>
+        </div>
+      </div>
+      <nav class="sidebar-nav" style="padding:0;">
+        <button onclick="navigate('dashboard.html')" style="color:#aac8ff;">
+          <i class="nav-icon fas fa-arrow-left"></i> Back to Dashboard
+        </button>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- TOPBAR -->
+  <div class="topbar no-print">
+    <div class="topbar-title">Legal Assistance Data (LAD) Form</div>
+    <div class="topbar-actions">
+      <div class="topbar-user" id="userName">Loading...</div>
+    </div>
+  </div>
+
+  <!-- PAGE CONTENT -->
+  <main class="page-content">
+    <div class="container">
+
+      <!-- Control bar -->
+      <div class="fbar no-print">
+        <div class="fbar-left">
+          <div class="fbar-search-wrap">
+            <button class="fbar-toggle-btn" id="fbarToggleBtn" onclick="openFSearch()">
+              <i class="fas fa-search"></i> Search Case
+            </button>
+            <div class="fbar-input-wrap" id="fbarInputWrap">
+              <i class="fas fa-search" style="color:rgba(255,255,255,0.5);padding:0 4px 0 12px;font-size:11px;flex-shrink:0;"></i>
+              <input type="text" id="caseSearch" class="fbar-inner" placeholder="Case # or name..."
+                     oninput="onFSearchInput(this.value)"
+                     onkeydown="handleFSearchKey(event)">
+              <button class="fbar-close-btn" onclick="closeFSearch()" title="Close"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div class="fbar-suggestions" id="fbarSuggestions"></div>
+          </div>
+          <div id="searchStatus"></div>
+        </div>
+        <div class="fbar-actions">
+          <button class="fbar-btn" onclick="previewPdf()"><i class="fas fa-eye"></i> Preview</button>
+          <button class="fbar-btn" onclick="printForm()"><i class="fas fa-print"></i> Print</button>
+          <button class="fbar-btn fbar-btn-pdf" onclick="savePdf()"><i class="fas fa-file-pdf"></i> PDF</button>
+          <button class="fbar-btn fbar-btn-ghost" onclick="clearForm()"><i class="fas fa-trash-alt"></i> Clear</button>
+        </div>
+      </div>
+
+      <!-- LAD DOCUMENT -->
+      <div class="lad-doc" id="ladDoc">
+
+        <!-- LETTERHEAD -->
+        <div class="lad-letterhead">
+          <div class="lad-lh-side">
+            <img src="../../../assets/dmw-seal.png" alt="DMW Seal" class="lad-lh-logo">
+            <div class="lad-tagline">TAHANAN NG OFW</div>
+          </div>
+          <div class="lad-lh-center">
+            <div class="republic">Republic of the Philippines</div>
+            <div class="dept">Department of Migrant Workers</div>
+            <div class="region">Regional Office XIII (CARAGA)</div>
+            <div class="address">3rd floor, Esquina Dos Building J.C. Aquino Avenue, Doongan Road,<br>Butuan City, Agusan del Norte, 8600</div>
+          </div>
+          <div class="lad-lh-side">
+            <img src="../../../assets/bagong-pilipinas.png" alt="Bagong Pilipinas" class="lad-lh-logo">
+            <div class="lad-tagline">BAGONG PILIPINAS</div>
+          </div>
+        </div>
+
+        <!-- FORM TITLE -->
+        <div class="lad-form-title">LEGAL ASSISTANCE DATA (LAD) FORM</div>
+        <hr class="lad-divider-solid">
+
+        <!-- SECTION I: PERSONAL INFORMATION -->
+        <div class="lad-section-header">I. &nbsp; PERSONAL INFORMATION</div>
+
+        <div class="lad-field-row">
+          <div class="lad-field fixed-3">
+            <label>Name:</label>
+            <input type="text" id="lad_name" placeholder="">
+          </div>
+          <div class="lad-field">
+            <label>Age:</label>
+            <input type="text" id="lad_age" style="max-width:50px;">
+          </div>
+          <div class="lad-field">
+            <label>Date:</label>
+            <input type="date" id="lad_date" style="max-width:130px;">
+          </div>
+        </div>
+
+        <div class="lad-field-row" style="margin-bottom:3px;">
+          <div class="lad-field fixed-3">
+            <label>Address:</label>
+            <input type="text" id="lad_address">
+          </div>
+          <div class="lad-field">
+            <label>Contact No.</label>
+            <input type="text" id="lad_contact">
+          </div>
+        </div>
+
+        <div class="lad-checks">
+          <div class="lad-chk"><input type="checkbox" id="chk_male"><label for="chk_male">Male</label></div>
+          <div class="lad-chk"><input type="checkbox" id="chk_female"><label for="chk_female">Female</label></div>
+          <span class="lad-checks-separator"></span>
+          <div class="lad-chk"><input type="checkbox" id="chk_lb"><label for="chk_lb">Landbased</label></div>
+          <div class="lad-chk"><input type="checkbox" id="chk_sb"><label for="chk_sb">Seabased</label></div>
+          <span class="lad-checks-separator"></span>
+          <div class="lad-chk"><input type="checkbox" id="chk_dep"><label for="chk_dep">Deployed</label></div>
+          <div class="lad-chk"><input type="checkbox" id="chk_ndep"><label for="chk_ndep">Non-Deployed</label></div>
+        </div>
+
+        <hr class="lad-divider-solid">
+
+        <!-- SECTION II: DETAILS OF LEGAL ASSISTANCE REQUESTED -->
+        <div class="lad-section-header">II. &nbsp; DETAILS OF LEGAL ASSISTANCE REQUESTED</div>
+
+        <div class="lad-field-row">
+          <div class="lad-field fixed-2">
+            <label>Cause/s of Action/Issues/s:</label>
+            <input type="text" id="lad_cause">
+          </div>
+        </div>
+        <div class="lad-field-row">
+          <div class="lad-field fixed-2">
+            <label>Respondent/Agency:</label>
+            <input type="text" id="lad_respondent">
+          </div>
+        </div>
+        <div class="lad-field-row">
+          <div class="lad-field">
+            <label>Amount Involved:</label>
+            <input type="text" id="lad_amount">
+          </div>
+        </div>
+        <div class="lad-field-row">
+          <div class="lad-field fixed-2">
+            <label>Country of Destination:</label>
+            <input type="text" id="lad_country">
+          </div>
+        </div>
+        <div class="lad-field-row">
+          <div class="lad-field fixed-2">
+            <label>Skill/Position:</label>
+            <input type="text" id="lad_position">
+          </div>
+        </div>
+
+        <hr class="lad-divider">
+
+        <!-- MWPTD SECTION -->
+        <div class="lad-mwptd-header">DO NOT FILL OUT THIS PORTION</div>
+        <div class="lad-mwptd-header">(FOR MIGRANT WORKERS PROTECTION DIVISION (MWPTD) USE ONLY)</div>
+        <div class="lad-mwptd-header" style="font-size:11px;margin-top:4px;">NATURE OF CAUSE/S OF ACTION/ISSUE/S</div>
+
+        <div class="lad-nature-grid">
+          <div class="lad-nature-col">
+            <div class="col-title">ADMINISTRATIVE</div>
+            <div class="lad-chk"><input type="checkbox" id="n_recvio"><label for="n_recvio">Recruitment Violation</label></div>
+            <div class="lad-chk"><input type="checkbox" id="n_moneyclaims"><label for="n_moneyclaims">Money Claims</label></div>
+            <div class="lad-chk"><input type="checkbox" id="n_daw"><label for="n_daw">DAW</label></div>
+            <div class="lad-chk"><input type="checkbox" id="n_dae"><label for="n_dae">DAE</label></div>
+            <div class="lad-chk"><input type="checkbox" id="n_transfer"><label for="n_transfer">Transfer of Vehicle</label></div>
+          </div>
+          <div class="lad-nature-col">
+            <div class="col-title">CRIMINAL</div>
+            <div class="lad-chk"><input type="checkbox" id="n_ir"><label for="n_ir">IR</label></div>
+            <div class="lad-chk"><input type="checkbox" id="n_tip"><label for="n_tip">TIP</label></div>
+          </div>
+          <div class="lad-nature-col">
+            <div class="col-title">WELFARE</div>
+            <div class="lad-chk"><input type="checkbox" id="n_repatriation"><label for="n_repatriation">Repatriation</label></div>
+            <div class="lad-chk"><input type="checkbox" id="n_nonsupport"><label for="n_nonsupport">Non Support</label></div>
+            <div class="lad-chk"><input type="checkbox" id="n_others"><label for="n_others">Others</label></div>
+          </div>
+        </div>
+
+        <hr class="lad-divider">
+
+        <!-- ACTIONS TAKEN -->
+        <div style="font-weight:bold;font-size:11.5px;margin-bottom:6px;">ACTION/S TAKEN</div>
+        <div class="lad-actions-row">
+          <div class="lad-actions-col">
+            <div class="lad-chk"><input type="checkbox" id="a_conciliation"><label for="a_conciliation">For Conciliation</label></div>
+          </div>
+          <div class="lad-actions-col">
+            <div class="lad-chk"><input type="checkbox" id="a_docketing"><label for="a_docketing">For Docketing</label></div>
+            <div class="lad-chk"><input type="checkbox" id="a_directfiling"><label for="a_directfiling">Direct Filing</label></div>
+            <div class="lad-chk"><input type="checkbox" id="a_failedconc"><label for="a_failedconc">Failed Conciliation</label></div>
+            <div class="lad-chk"><input type="checkbox" id="a_ir"><label for="a_ir">IR</label></div>
+          </div>
+          <div class="lad-actions-col">
+            <div class="lad-chk"><input type="checkbox" id="a_counseling"><label for="a_counseling">For Counseling</label></div>
+          </div>
+        </div>
+
+        <!-- EVALUATED BY + REMARKS -->
+        <div class="lad-eval-row">
+          <div class="lad-eval-left">
+            <div class="lad-field" style="margin-bottom:6px;">
+              <label>Evaluated by:</label>
+              <input type="text" id="lad_evaluatedby" style="max-width:240px;">
+            </div>
+          </div>
+          <div class="lad-eval-right">
+            <div style="font-weight:bold;font-size:11px;margin-bottom:3px;">REMARKS</div>
+            <div class="lad-remarks-box">
+              <textarea id="lad_remarks" rows="3"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <hr class="lad-divider-solid">
+
+        <!-- ACKNOWLEDGMENT -->
+        <div class="lad-consent">
+          <div class="lad-consent-title">ACKNOWLEDGMENT AND CONSENT</div>
+          <p>I acknowledge that I have received, read, and understood the DMW Data Privacy Notice.</p>
+          <p>I understand that the Department of Migrant Workers (DMW) will collect, use, and process my personal and sensitive personal information for the purposes of managing and regulating my overseas employment, providing welfare services, and fulfilling its legal mandate.</p>
+          <p>I am aware that my data may be shared with government agencies (such as OWWA, DSWD, PAO and DFA), my foreign employer, and other authorized third parties to facilitate my employment and ensure my protection as an Overseas Filipino Worker.</p>
+          <p>By signing below, I freely and voluntarily give my consent to the collection, processing, and sharing of my personal and sensitive personal information as described in the DMW Data Privacy Notice.</p>
+        </div>
+
+        <div class="lad-sig-line" style="margin-top:12px;">
+          <input type="text" id="lad_sig_name" class="lad-sig-input">
+          <p>(Signature over printed name)</p>
+        </div>
+
+      </div><!-- end lad-doc -->
+
+    </div>
+  </main>
+</div>
+
+<script>
+  const { ipcRenderer } = require('electron');
+
+  const currentUser = JSON.parse(sessionStorage.getItem('currentUser') || 'null');
+  if (!currentUser) window.location.href = 'login.html';
+
+  document.getElementById('userName').textContent = currentUser.full_name;
+  document.getElementById('sidebarUserName').textContent = currentUser.full_name;
+  document.getElementById('sidebarUserRole').textContent = currentUser.role.toUpperCase();
+  document.getElementById('userAvatar').textContent = currentUser.full_name.charAt(0).toUpperCase();
+  document.getElementById('lad_date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('lad_evaluatedby').value = currentUser.full_name;
+
+  document.getElementById('lad_name').addEventListener('input', function() {
+    document.getElementById('lad_sig_name').value = this.value;
+  });
+
+  function navigate(page) { window.location.href = page; }
+
+  var _fbarSuggestions = [], _fbarSugTimer = null, _fbarSugIdx = -1;
+
+  function openFSearch() {
+    var btn = document.getElementById('fbarToggleBtn');
+    btn.classList.remove('fading-in');
+    btn.style.display = 'none';
+    document.getElementById('fbarInputWrap').classList.remove('collapsing');
+    document.getElementById('fbarInputWrap').classList.add('expanded');
+    setTimeout(function() { document.getElementById('caseSearch').focus(); }, 230);
+  }
+  function closeFSearch() {
+    hideFSuggestions();
+    var wrap = document.getElementById('fbarInputWrap');
+    var btn  = document.getElementById('fbarToggleBtn');
+    wrap.classList.add('collapsing');
+    setTimeout(function() {
+      wrap.classList.remove('expanded', 'collapsing');
+      document.getElementById('caseSearch').value = '';
+      var st = document.getElementById('searchStatus');
+      st.textContent = ''; st.className = ''; st.style.background = ''; st.style.color = '';
+      btn.style.display = '';
+      btn.classList.add('fading-in');
+      setTimeout(function() { btn.classList.remove('fading-in'); }, 250);
+    }, 200);
+  }
+  function onFSearchInput(val) {
+    clearTimeout(_fbarSugTimer);
+    _fbarSugIdx = -1;
+    if (!val.trim()) { hideFSuggestions(); return; }
+    _fbarSugTimer = setTimeout(function() { fetchFSuggestions(val.trim()); }, 220);
+  }
+  async function fetchFSuggestions(q) {
+    try {
+      var res = await ipcRenderer.invoke('case:getAll', { limit: 8, offset: 0, filters: { search: q } });
+      if (!res.success || !res.data.cases.length) { showFSuggestions([]); return; }
+      var seen = {}, items = [];
+      res.data.cases.forEach(function(c) {
+        var name = [c.first_name, c.surname].filter(Boolean).join(' ');
+        if (name && !seen[name.toLowerCase()]) {
+          seen[name.toLowerCase()] = true;
+          items.push({ id: c.id, name: name });
+        }
+      });
+      showFSuggestions(items);
+    } catch(e) { hideFSuggestions(); }
+  }
+  function showFSuggestions(items) {
+    _fbarSuggestions = items;
+    var box = document.getElementById('fbarSuggestions');
+    if (!items.length) { hideFSuggestions(); return; }
+    box.innerHTML = items.map(function(item, i) {
+      return '<div class="fbar-sug-item" onclick="pickFSuggestion(' + i + ')">' +
+        '<i class="fas fa-user" style="color:#a0b8d8;font-size:11px;flex-shrink:0;"></i>' +
+        '<span class="fbar-sug-name">' + item.name.replace(/</g, '&lt;') + '</span>' +
+        '<span class="fbar-sug-id">Case #' + item.id + '</span>' +
+      '</div>';
+    }).join('');
+    box.classList.add('open');
+  }
+  function hideFSuggestions() {
+    var box = document.getElementById('fbarSuggestions');
+    if (box) box.classList.remove('open');
+    _fbarSugIdx = -1;
+  }
+  function pickFSuggestion(idx) {
+    var item = _fbarSuggestions[idx];
+    if (!item) return;
+    document.getElementById('caseSearch').value = String(item.id);
+    hideFSuggestions();
+    lookupCase();
+  }
+  function handleFSearchKey(e) {
+    var box   = document.getElementById('fbarSuggestions');
+    var items = box.querySelectorAll('.fbar-sug-item');
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      _fbarSugIdx = Math.min(_fbarSugIdx + 1, items.length - 1);
+      items.forEach(function(el, i) { el.classList.toggle('active', i === _fbarSugIdx); });
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      _fbarSugIdx = Math.max(_fbarSugIdx - 1, 0);
+      items.forEach(function(el, i) { el.classList.toggle('active', i === _fbarSugIdx); });
+    } else if (e.key === 'Enter') {
+      if (_fbarSugIdx >= 0 && items[_fbarSugIdx]) {
+        pickFSuggestion(_fbarSugIdx);
+      } else {
+        hideFSuggestions();
+        lookupCase();
+      }
+    } else if (e.key === 'Escape') {
+      closeFSearch();
+    }
+  }
+  document.addEventListener('click', function(e) {
+    var wrap = document.getElementById('fbarInputWrap');
+    if (wrap && !wrap.contains(e.target)) hideFSuggestions();
+  });
+
+  async function lookupCase() {
+    const raw = document.getElementById('caseSearch').value.trim();
+    if (!raw) return;
+
+    const statusEl = document.getElementById('searchStatus');
+    statusEl.textContent = 'Searching...';
+    statusEl.className = '';
+
+    try {
+      let result;
+      if (/^\d+$/.test(raw)) {
+        // Pure number � search by DB id
+        result = await ipcRenderer.invoke('case:getById', parseInt(raw));
+      } else {
+        // Text � search by name via getAll with search filter
+        const allResult = await ipcRenderer.invoke('case:getAll', { limit: 1, offset: 0, filters: { search: raw } });
+        if (allResult.success && allResult.data.cases && allResult.data.cases.length > 0) {
+          result = { success: true, data: allResult.data.cases[0] };
+        } else {
+          result = { success: false };
+        }
+      }
+
+      if (result.success && result.data) {
+        populateForm(result.data);
+        statusEl.textContent = '\u2713 Case found: ' + result.data.first_name + ' ' + result.data.surname;
+        statusEl.className = 'status-found';
+      } else {
+        statusEl.textContent = 'No case found for: ' + raw;
+        statusEl.className = 'status-notfound';
+      }
+    } catch (err) {
+      statusEl.textContent = 'Error: ' + err.message;
+      statusEl.className = 'status-notfound';
+    }
+  }
+
+  function populateForm(c) {
+    // Helper: safely convert any date value to YYYY-MM-DD
+    function toDateStr(val) {
+      if (!val) return new Date().toISOString().split('T')[0];
+      try {
+        const s = String(val).split('T')[0];
+        const parts = s.split('-');
+        if (parts.length === 3) return s;
+        return new Date(val).toLocaleDateString('en-CA');
+      } catch(e) { return new Date().toISOString().split('T')[0]; }
+    }
+
+    // Personal info
+    const nameParts = [c.first_name, c.middle_name ? c.middle_name.charAt(0) + '.' : '', c.surname].filter(Boolean);
+    document.getElementById('lad_name').value = nameParts.join(' ');
+    document.getElementById('lad_age').value = c.age || '';
+    document.getElementById('lad_date').value = toDateStr(c.entry_date);
+    document.getElementById('lad_address').value = [c.barangay, c.municipality, c.province].filter(Boolean).join(', ');
+    document.getElementById('lad_contact').value = c.contact_number || '';
+
+    // Sex
+    document.getElementById('chk_male').checked = (c.sex || '').toLowerCase() === 'male';
+    document.getElementById('chk_female').checked = (c.sex || '').toLowerCase() === 'female';
+
+    // Land/Sea based
+    document.getElementById('chk_lb').checked = (c.lb_sb || '').toUpperCase() === 'LB';
+    document.getElementById('chk_sb').checked = (c.lb_sb || '').toUpperCase() === 'SB';
+
+    // Legal details
+    document.getElementById('lad_cause').value = c.claims_issue || '';
+    document.getElementById('lad_respondent').value = c.philippine_recruitment_agency || '';
+    document.getElementById('lad_amount').value = c.settlement_amount ? parseFloat(c.settlement_amount).toLocaleString('en-PH') : '';
+    document.getElementById('lad_country').value = c.jobsite || '';
+    document.getElementById('lad_position').value = c.position || '';
+
+    // Nature of case - check correct box based on stored type values
+    const adminType = (c.administrative_type || '').toUpperCase();
+    document.getElementById('n_recvio').checked = adminType === 'RECRUITMENT VIOLATION';
+    document.getElementById('n_moneyclaims').checked = adminType === 'MONEY CLAIMS';
+    document.getElementById('n_daw').checked = adminType === 'DAW';
+    document.getElementById('n_dae').checked = adminType === 'DAE';
+    document.getElementById('n_transfer').checked = adminType === 'TRANSFER OF VEHICLE';
+
+    const crimType = (c.criminal_type || '').toUpperCase();
+    document.getElementById('n_ir').checked = crimType === 'IR';
+    document.getElementById('n_tip').checked = crimType === 'TIP';
+
+    const welfType = (c.welfare_type || '').toUpperCase();
+    document.getElementById('n_repatriation').checked = welfType === 'REPATRIATION';
+    document.getElementById('n_nonsupport').checked = welfType === 'NON SUPPORT';
+    document.getElementById('n_others').checked = welfType === 'OTHERS';
+
+    // Evaluator = interviewer from case
+    document.getElementById('lad_evaluatedby').value = c.interviewer || currentUser.full_name;
+
+    // Sig name
+    document.getElementById('lad_sig_name').value = nameParts.join(' ');
+
+    // Action taken
+    const action = (c.action_taken || '').toUpperCase();
+    document.getElementById('a_conciliation').checked = action.includes('CONCILIAT') || action.includes('CONC');
+    document.getElementById('a_docketing').checked = action.includes('DOCKET');
+    document.getElementById('a_directfiling').checked = action.includes('DIRECT') || action.includes('FILING');
+    document.getElementById('a_failedconc').checked = action.includes('FAILED');
+    document.getElementById('a_counseling').checked = action.includes('COUNSEL') || action.includes('ADVICE');
+  }
+
+  function clearForm() {
+    document.getElementById('caseSearch').value = '';
+    document.getElementById('searchStatus').textContent = '';
+    document.getElementById('searchStatus').className = '';
+    // Reset all inputs
+    document.querySelectorAll('#ladDoc input[type="text"], #ladDoc input[type="date"], #ladDoc input[type="number"], #ladDoc input[type="tel"]').forEach(el => el.value = '');
+    document.querySelectorAll('#ladDoc input[type="checkbox"]').forEach(el => el.checked = false);
+    document.getElementById('lad_remarks').value = '';
+    document.getElementById('lad_sig_name').value = '';
+    // Re-apply defaults
+    document.getElementById('lad_date').value = new Date().toISOString().split('T')[0];
+    document.getElementById('lad_evaluatedby').value = currentUser.full_name;
+  }
+
+  function printForm() { window.print(); }
+
+  async function previewPdf() {
+    try {
+      const result = await ipcRenderer.invoke('preview-pdf', { landscape: false });
+      if (!result.success) alert('Could not generate preview: ' + (result.error || 'Unknown error'));
+    } catch (err) {
+      alert('Preview error: ' + err.message);
+    }
+  }
+
+  async function savePdf() {
+    const dateVal = document.getElementById('lad_date').value;
+    const datePart = dateVal ? dateVal.replace(/-/g, '') : new Date().toISOString().slice(0,10).replace(/-/g,'');
+    const filename = 'LAD-Form' + (caseName ? '-' + caseName.replace(/[^a-zA-Z0-9 ]/g,'').replace(/\s+/g,'-') : '') + '-' + datePart + '.pdf';
+    try {
+      const result = await ipcRenderer.invoke('save-pdf', { filename });
+      if (result.success) {
+        alert('PDF saved successfully!\n' + result.filePath);
+      } else if (result.error) {
+        alert('Failed to save PDF: ' + result.error);
+      }
+    } catch (err) {
+      alert('Error saving PDF: ' + err.message);
+    }
+  }
+</script>
+  <script src="../scripts/sidebar-toggle.js"></script>
+</body>
+</html>

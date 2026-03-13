@@ -1,0 +1,235 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - MWPTD Case Management System</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background:
+        linear-gradient(160deg,
+          rgba(13, 33, 68, 0.78) 0%,
+          rgba(26, 58, 107, 0.70) 50%,
+          rgba(30, 77, 140, 0.72) 100%),
+        url('../../../assets/dmw-bldg.jpg') center / cover no-repeat fixed;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* gold accent glows */
+    body::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 80%, rgba(200,164,74,0.10) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(200,164,74,0.08) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .login-wrap {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 440px;
+      padding: 20px;
+    }
+
+    /* --- letterhead banner --- */
+    .login-letterhead {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px 10px 0 0;
+      padding: 20px 24px 18px;
+      display: grid;
+      grid-template-columns: 68px 1fr 68px;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+      backdrop-filter: blur(6px);
+    }
+
+    .login-letterhead img {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+    }
+
+    .login-letterhead .lh-mid {
+      text-align: center;
+    }
+
+    .login-letterhead .republic-text {
+      font-size: 11px;
+      color: rgba(255,255,255,0.6);
+      font-style: italic;
+      letter-spacing: 0.3px;
+    }
+
+    .login-letterhead .dept-text {
+      font-size: 17px;
+      font-weight: 700;
+      color: #ffffff;
+      font-family: 'Georgia', serif;
+      margin: 2px 0;
+      line-height: 1.2;
+    }
+
+    .login-letterhead .region-text {
+      font-size: 11px;
+      color: var(--accent-color);
+      font-weight: 500;
+      letter-spacing: 0.3px;
+    }
+
+    /* --- login card --- */
+    .login-card {
+      background: #ffffff;
+      border-radius: 0 0 10px 10px;
+      padding: 30px 32px 28px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    }
+
+    .login-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary-color);
+      text-align: center;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .login-card-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .form-group { margin-bottom: 18px; }
+
+    .btn-login {
+      width: 100%;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 6px;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-login:hover { background: var(--primary-light); }
+    .btn-login:disabled { opacity: 0.7; cursor: not-allowed; }
+
+    .login-footer {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 11px;
+      color: rgba(255,255,255,0.45);
+    }
+  </style>
+</head>
+<body>
+  <div class="login-wrap">
+    <!-- Letterhead -->
+    <div class="login-letterhead">
+      <img src="../../../assets/dmw-seal.png" alt="DMW Seal" onerror="this.style.display='none'">
+      <div class="lh-mid">
+        <div class="republic-text">Republic of the Philippines</div>
+        <div class="dept-text">Department of Migrant Workers</div>
+        <div class="region-text">Regional Office XIII &mdash; CARAGA</div>
+      </div>
+      <img src="../../../assets/bagong-pilipinas.png" alt="Bagong Pilipinas" onerror="this.style.display='none'">
+    </div>
+
+    <!-- Login Box -->
+    <div class="login-card">
+      <div class="login-card-title">MWPTD Case Management System</div>
+      <div class="login-card-sub">Migrant Workers Protection Division &mdash; Sign in to continue</div>
+
+      <div id="alert" class="hidden"></div>
+
+      <form id="loginForm" autocomplete="off">
+        <div class="form-group">
+          <label for="username" class="required">Username</label>
+          <input type="text" id="username" name="username" required autofocus autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label for="password" class="required">Password</label>
+          <input type="password" id="password" name="password" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn-login">Sign In</button>
+      </form>
+    </div>
+
+    <div class="login-footer">
+      &copy; 2026 Department of Migrant Workers &bull; Version 1.0.0
+    </div>
+  </div>
+
+  <script>
+    const { ipcRenderer } = require('electron');
+
+    const loginForm = document.getElementById('loginForm');
+    const alertDiv = document.getElementById('alert');
+
+    function showAlert(message, type = 'error') {
+      alertDiv.className = `alert alert-${type}`;
+      alertDiv.textContent = message;
+      alertDiv.classList.remove('hidden');
+      setTimeout(() => { alertDiv.classList.add('hidden'); }, 5000);
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+
+      if (!username || !password) {
+        showAlert('Please enter both username and password');
+        return;
+      }
+
+      const submitBtn = loginForm.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Signing in...';
+
+      try {
+        const result = await ipcRenderer.invoke('auth:login', { username, password });
+        if (result.success) {
+          sessionStorage.setItem('currentUser', JSON.stringify(result.data));
+          window.location.href = 'dashboard.html';
+        } else {
+          showAlert(result.error || 'Login failed. Please check your credentials.');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Sign In';
+        }
+      } catch (error) {
+        console.error('Login error:', error);
+        showAlert('An error occurred. Please try again.');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Sign In';
+      }
+    });
+
+    document.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') loginForm.dispatchEvent(new Event('submit'));
+    });
+  </script>
+</body>
+</html>

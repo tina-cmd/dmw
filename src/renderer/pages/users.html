@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Management - MWPTD System</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    .badge-role {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .badge-admin     { background: #fff0f0; color: #c0392b; }
+    .badge-frontline { background: #f0fff4; color: #1a7a3c; }
+    .badge-conciliator { background: #eef2ff; color: #2a3f7e; }
+    .badge-viewer    { background: #f5f5f5; color: #666; }
+    .badge-active    { background: #e6f9ef; color: #15803d; padding:2px 9px; border-radius:12px; font-size:11px; font-weight:700; }
+    .badge-inactive  { background: #fef2f2; color: #b91c1c; padding:2px 9px; border-radius:12px; font-size:11px; font-weight:700; }
+    .users-table { width:100%; border-collapse:collapse; font-size:13px; }
+    .users-table th { background:#1a3a6b; color:#fff; padding:9px 12px; font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:0.4px; }
+    .users-table td { padding:9px 12px; border-bottom:1px solid #e5e7eb; vertical-align:middle; }
+    .users-table tbody tr:hover td { background:#f0f4ff; }
+    .users-table th.opt-col, .users-table td.opt-col { text-align: center; width: 64px; }
+
+    /* Users control bar (uniform search design) */
+    .ubar {
+      background: linear-gradient(135deg, var(--primary-color) 0%, #2a5aa0 100%);
+      border-radius: 8px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .ubar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .ubar-search-wrap { display: flex; align-items: center; position: relative; }
+    .ubar-toggle-btn {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+    .ubar-toggle-btn:hover { background: rgba(255,255,255,0.28); }
+    .ubar-toggle-btn.fading-in { animation: ubarBtnIn 0.22s ease forwards; }
+    @keyframes ubarBtnIn { from { opacity: 0; transform: scale(0.88); } to { opacity: 1; transform: scale(1); } }
+    .ubar-input-wrap {
+      display: none;
+      align-items: center;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.4);
+      border-radius: 22px;
+      overflow: hidden;
+    }
+    .ubar-input-wrap.expanded { display: flex; animation: ubarExpand 0.22s ease forwards; }
+    .ubar-input-wrap.collapsing { display: flex !important; animation: ubarCollapse 0.2s ease forwards; pointer-events: none; }
+    @keyframes ubarExpand { from { opacity: 0; transform: scaleX(0.75); transform-origin: left center; } to { opacity: 1; transform: scaleX(1); } }
+    @keyframes ubarCollapse { from { opacity: 1; transform: scaleX(1); transform-origin: left center; } to { opacity: 0; transform: scaleX(0.75); } }
+    .ubar-inner {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      outline: none !important;
+      color: #fff;
+      font-size: 12.5px;
+      padding: 7px 6px;
+      width: 280px;
+    }
+    .ubar-inner:focus { border: none !important; box-shadow: none !important; outline: none !important; }
+    .ubar-inner::placeholder { color: rgba(255,255,255,0.58); }
+    .ubar-close-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255,255,255,0.7);
+      cursor: pointer;
+      padding: 0 10px;
+      font-size: 13px;
+      line-height: 1;
+    }
+    .ubar-close-btn:hover { color: #fff; }
+    .ubar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ubar-btn {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+    .ubar-btn:hover { background: rgba(255,255,255,0.3); }
+
+    /* Row option menu */
+    .uopt-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid #dce7f5;
+      color: #4d6790;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+    }
+    .uopt-btn:hover { background: #1a3a6b; color: #fff; border-color: #1a3a6b; }
+    .uopt-menu {
+      display: none;
+      position: fixed;
+      background: #fff;
+      border: 1px solid #dde6f5;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(10,30,80,0.15);
+      min-width: 170px;
+      z-index: 9999;
+      overflow: hidden;
+    }
+    .uopt-menu.open { display: block; }
+    .uopt-item {
+      width: 100%;
+      border: none;
+      background: none;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1f355a;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .uopt-item:hover { background: #f0f5ff; }
+    .uopt-item.warn { color: #9a5a00; }
+    .uopt-item.warn:hover { background: #fff8ea; }
+    .uopt-item.danger { color: #c0392b; }
+    .uopt-item.danger:hover { background: #fff1f1; }
+    /* Modal */
+    .modal-overlay {
+      display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45);
+      z-index:999; align-items:center; justify-content:center;
+    }
+    .modal-overlay.open { display:flex; }
+    .modal-box {
+      background:#fff; border-radius:10px; width:460px; max-width:95vw;
+      box-shadow:0 8px 32px rgba(0,0,0,0.18); padding:0; overflow:hidden;
+    }
+    .modal-header {
+      background:#1a3a6b; color:#fff; padding:14px 20px;
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .modal-header h3 { margin:0; font-size:15px; font-weight:700; }
+    .modal-header button { background:none; border:none; color:#fff; font-size:20px; cursor:pointer; line-height:1; }
+    .modal-body { padding:20px; }
+    .form-row { display:flex; gap:12px; }
+    .form-row .form-group { flex:1; }
+    .form-group { margin-bottom:14px; }
+    .form-group label { display:block; font-size:12px; font-weight:700; color:#334; margin-bottom:4px; text-transform:uppercase; letter-spacing:0.3px; }
+    .form-group input, .form-group select {
+      width:100%; padding:7px 10px; border:1px solid #c5d5e8; border-radius:6px;
+      font-size:13px; outline:none; box-sizing:border-box; background:#fff;
+    }
+    .form-group input:focus, .form-group select:focus { border-color:#1a3a6b; box-shadow:0 0 0 2px #e0e8f7; }
+    .modal-footer { padding:12px 20px; border-top:1px solid #e5e7eb; display:flex; justify-content:flex-end; gap:8px; }
+    .no-access { text-align:center; padding:60px 20px; color:#999; }
+    .no-access i { font-size:48px; color:#e5e7eb; display:block; margin-bottom:12px; }
+    @media (max-width: 640px) {
+      .ubar-inner { width: 190px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar no-print">
+    <div class="sidebar-brand">
+      <img src="../../../assets/dmw-seal.png" alt="DMW" onerror="this.style.display='none'">
+      <div class="brand-text">
+        <div class="brand-title">DMW &ndash; CARAGA</div>
+        <div class="brand-sub">MWPTD System</div>
+        <div class="brand-caption">Protection Division</div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Main</div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html"><i class="nav-icon fas fa-house"></i> Dashboard</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Case Management</div>
+      <nav class="sidebar-nav">
+        <a href="entry-form.html" onclick="sessionStorage.removeItem('editCaseId')"><i class="nav-icon fas fa-pen-to-square"></i> New Case Entry</a>
+        <a href="cases-list.html"><i class="nav-icon fas fa-clipboard-list"></i> All Cases</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Forms</div>
+      <nav class="sidebar-nav">
+        <a href="lad-form.html"><i class="nav-icon fas fa-file-lines"></i> LAD Form</a>
+        <a href="pre-employment-form.html"><i class="nav-icon fas fa-file-lines"></i> Pre-Employment</a>
+        <a href="post-employment-form.html"><i class="nav-icon fas fa-file-lines"></i> Post-Employment</a>
+        <a href="sena-form.html"><i class="nav-icon fas fa-file-lines"></i> SENA Form</a>
+        <a href="mediation-form.html"><i class="nav-icon fas fa-scale-balanced"></i> Mediation Form</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Reports</div>
+      <nav class="sidebar-nav">
+        <a href="sprs-report.html"><i class="nav-icon fas fa-file-lines"></i> SPRS Report</a>
+        <a href="statistics.html"><i class="nav-icon fas fa-file-lines"></i> Statistics</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Planner</div>
+      <nav class="sidebar-nav">
+        <a href="calendar.html"><i class="nav-icon fas fa-calendar-days"></i> Calendar &amp; Events</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Documents</div>
+      <nav class="sidebar-nav">
+        <a href="files.html"><i class="nav-icon fas fa-folder-open"></i> File Management</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">System</div>
+      <nav class="sidebar-nav">
+        <a href="users.html" class="active"><i class="nav-icon fas fa-users-gear"></i> User Management</a>
+        <a href="profile.html"><i class="nav-icon fas fa-circle-user"></i> My Profile</a>
+        <a href="help.html"><i class="nav-icon fas fa-circle-question"></i> Help</a>
+        <a href="#" onclick="logout()"><i class="nav-icon fas fa-right-from-bracket"></i> Logout</a>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-title">User Management</div>
+    <div class="topbar-actions">
+      <div class="topbar-user" id="userName">Loading...</div>
+    </div>
+  </div>
+
+  <!-- PAGE CONTENT -->
+  <main class="page-content">
+
+    <!-- Access denied (non-admin) -->
+    <div id="noAccess" class="card no-access" style="display:none;">
+      <i class="fas fa-lock"></i>
+      <div style="font-size:18px;font-weight:700;color:#334;margin-bottom:6px;">Access Restricted</div>
+      <div>Only system administrators can access User Management.</div>
+    </div>
+
+    <!-- Admin view -->
+    <div id="adminArea">
+      <!-- Control bar -->
+      <div class="card" style="margin-bottom:12px;">
+        <div class="card-body" style="padding:10px;">
+          <div class="ubar">
+            <div class="ubar-left">
+              <div class="ubar-search-wrap">
+                <button class="ubar-toggle-btn" id="userSearchToggle" onclick="openUserSearch()">
+                  <i class="fas fa-search"></i> Search Users
+                </button>
+                <div class="ubar-input-wrap" id="userSearchWrap">
+                  <i class="fas fa-search" style="font-size:11px;color:rgba(255,255,255,0.72);padding-left:10px;"></i>
+                  <input type="text" id="searchInput" class="ubar-inner" placeholder="Search by name, username, email, or role..." oninput="filterUsers()" onkeydown="if(event.key==='Escape') closeUserSearch();">
+                  <button class="ubar-close-btn" onclick="closeUserSearch()" title="Close"><i class="fas fa-xmark"></i></button>
+                </div>
+              </div>
+            </div>
+            <div class="ubar-actions">
+              <button class="ubar-btn" onclick="openAddModal()">
+                <i class="fas fa-user-plus"></i> Add User
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Users table card -->
+      <div class="card">
+        <div class="card-body" style="padding:0;overflow:auto;">
+          <table class="users-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Full Name</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Last Login</th>
+                <th class="opt-col"><i class="fas fa-ellipsis-h" title="Options"></i></th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody">
+              <tr><td colspan="8" style="text-align:center;padding:30px;color:#aaa;"><i class="fas fa-spinner fa-spin"></i> Loading users...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="userOptMenu" class="uopt-menu">
+  <button class="uopt-item" id="userOptEdit"><i class="fas fa-pen"></i> Edit</button>
+  <button class="uopt-item warn" id="userOptReset"><i class="fas fa-key"></i> Reset Password</button>
+  <button class="uopt-item danger" id="userOptDeactivate"><i class="fas fa-user-slash"></i> Deactivate</button>
+</div>
+
+<!-- ── ADD / EDIT MODAL ── -->
+<div class="modal-overlay" id="userModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="modalTitle">Add User</h3>
+      <button onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editUserId">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name <span style="color:#c0392b;">*</span></label>
+          <input type="text" id="inputFullName" placeholder="e.g. Juan Dela Cruz">
+        </div>
+        <div class="form-group">
+          <label>Username <span style="color:#c0392b;">*</span></label>
+          <input type="text" id="inputUsername" placeholder="e.g. jdelacruz" autocomplete="off">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="inputEmail" placeholder="e.g. juan@dmw.gov.ph">
+        </div>
+        <div class="form-group">
+          <label>Role <span style="color:#c0392b;">*</span></label>
+          <select id="inputRole">
+            <option value="admin">Admin</option>
+            <option value="frontline" selected>Frontline</option>
+            <option value="conciliator">Conciliator</option>
+            <option value="viewer">Viewer</option>
+          </select>
+        </div>
+      </div>
+      <div id="passwordSection">
+        <div class="form-row">
+          <div class="form-group">
+            <label id="passwordLabel">Password <span style="color:#c0392b;">*</span></label>
+            <input type="password" id="inputPassword" placeholder="Enter password" autocomplete="new-password">
+          </div>
+          <div class="form-group">
+            <label id="confirmLabel">Confirm Password <span style="color:#c0392b;">*</span></label>
+            <input type="password" id="inputConfirm" placeholder="Confirm password" autocomplete="new-password">
+          </div>
+        </div>
+        <div id="editPasswordNote" style="display:none;font-size:11px;color:#888;margin-top:-8px;margin-bottom:10px;">
+          Leave blank to keep current password. Fill both fields to change it.
+        </div>
+      </div>
+      <div id="statusSection" class="form-group" style="display:none;">
+        <label>Account Status</label>
+        <select id="inputActive">
+          <option value="true">Active</option>
+          <option value="false">Inactive</option>
+        </select>
+      </div>
+      <div id="modalError" style="color:#c0392b;font-size:12px;margin-top:4px;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary btn-sm" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary btn-sm" id="saveUserBtn" onclick="saveUser()"><i class="fas fa-save"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── RESET PASSWORD MODAL ── -->
+<div class="modal-overlay" id="resetModal">
+  <div class="modal-box" style="width:360px;">
+    <div class="modal-header">
+      <h3>Reset Password</h3>
+      <button onclick="closeResetModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:10px;font-size:13px;color:#334;">
+        Resetting password for: <strong id="resetUserName"></strong>
+      </div>
+      <div class="form-group">
+        <label>New Password <span style="color:#c0392b;">*</span></label>
+        <input type="password" id="resetNewPwd" placeholder="Enter new password" autocomplete="new-password">
+      </div>
+      <div class="form-group">
+        <label>Confirm Password <span style="color:#c0392b;">*</span></label>
+        <input type="password" id="resetConfirmPwd" placeholder="Confirm new password" autocomplete="new-password">
+      </div>
+      <div id="resetError" style="color:#c0392b;font-size:12px;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary btn-sm" onclick="closeResetModal()">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="doResetPassword()"><i class="fas fa-key"></i> Reset Password</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── DELETE CONFIRM MODAL ── -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal-box" style="width:360px;">
+    <div class="modal-header" style="background:#c0392b;">
+      <h3>Deactivate User</h3>
+      <button onclick="closeDeleteModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:13px;color:#334;margin-bottom:6px;">
+        Are you sure you want to deactivate account for:
+      </div>
+      <div style="font-size:15px;font-weight:700;color:#c0392b;" id="deleteUserName"></div>
+      <div style="font-size:12px;color:#888;margin-top:8px;">The account will be disabled. Data will not be deleted.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary btn-sm" onclick="closeDeleteModal()">Cancel</button>
+      <button class="btn btn-sm" onclick="doDeleteUser()" style="background:#c0392b;color:#fff;border-color:#c0392b;padding:3px 14px;font-size:12px;">
+        <i class="fas fa-user-slash"></i> Deactivate
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="../scripts/sidebar-toggle.js"></script>
+<script>
+  const { ipcRenderer } = require('electron');
+  let allUsers = [];
+  let currentUser = null;
+  let editingUserId = null;
+  let deletingUserId = null;
+  let resetUserId = null;
+
+  // ── INIT ──
+  document.addEventListener('DOMContentLoaded', async () => {
+    currentUser = JSON.parse(sessionStorage.getItem('currentUser') || 'null');
+    if (!currentUser) { window.location.href = 'login.html'; return; }
+
+    document.getElementById('userName').textContent = currentUser.full_name || currentUser.username;
+
+    if (currentUser.role !== 'admin') {
+      document.getElementById('adminArea').style.display = 'none';
+      document.getElementById('noAccess').style.display = 'block';
+      return;
+    }
+
+    await loadUsers();
+  });
+
+  async function loadUsers() {
+    const result = await ipcRenderer.invoke('auth:getAllUsers');
+    if (!result.success) { showTableMsg('Failed to load users: ' + result.error); return; }
+    allUsers = result.data;
+    renderTable(allUsers);
+  }
+
+  function renderTable(users) {
+    const tbody = document.getElementById('usersTableBody');
+    if (!users.length) { tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#aaa;">No users found.</td></tr>'; return; }
+    tbody.innerHTML = users.map((u, i) => {
+      const roleClass = { admin:'badge-admin', frontline:'badge-frontline', conciliator:'badge-conciliator', viewer:'badge-viewer' }[u.role] || 'badge-viewer';
+      const lastLogin = u.last_login ? new Date(u.last_login).toLocaleString('en-PH', { dateStyle:'medium', timeStyle:'short' }) : '—';
+      const isSelf = currentUser && u.id === currentUser.id;
+      return `<tr>
+        <td>${i + 1}</td>
+        <td><strong>${escHtml(u.full_name)}</strong>${isSelf ? ' <span style="font-size:10px;color:#1a7a3c;">(You)</span>' : ''}</td>
+        <td>${escHtml(u.username)}</td>
+        <td>${escHtml(u.email || '—')}</td>
+        <td><span class="badge-role ${roleClass}">${escHtml(u.role)}</span></td>
+        <td><span class="${u.is_active ? 'badge-active' : 'badge-inactive'}">${u.is_active ? 'Active' : 'Inactive'}</span></td>
+        <td style="font-size:12px;color:#666;">${lastLogin}</td>
+        <td class="opt-col">
+          <button class="uopt-btn" onclick="openUserOptions(event, ${u.id})" title="Options"><i class="fas fa-ellipsis-vertical"></i></button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function filterUsers() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const filtered = allUsers.filter(u =>
+      u.full_name.toLowerCase().includes(q) ||
+      u.username.toLowerCase().includes(q) ||
+      u.role.toLowerCase().includes(q) ||
+      (u.email || '').toLowerCase().includes(q)
+    );
+    renderTable(filtered);
+  }
+
+  function openUserSearch() {
+    const toggle = document.getElementById('userSearchToggle');
+    const wrap = document.getElementById('userSearchWrap');
+    toggle.style.display = 'none';
+    wrap.style.display = '';
+    wrap.classList.remove('collapsing');
+    wrap.classList.add('expanded');
+    setTimeout(() => document.getElementById('searchInput').focus(), 20);
+  }
+
+  function closeUserSearch() {
+    const toggle = document.getElementById('userSearchToggle');
+    const wrap = document.getElementById('userSearchWrap');
+    if (!wrap.classList.contains('expanded')) return;
+    wrap.classList.remove('expanded');
+    wrap.classList.add('collapsing');
+    setTimeout(() => {
+      wrap.classList.remove('collapsing');
+      wrap.style.display = 'none';
+      toggle.style.display = 'inline-flex';
+      toggle.classList.remove('fading-in');
+      void toggle.offsetWidth;
+      toggle.classList.add('fading-in');
+    }, 190);
+  }
+
+  let activeOptionUserId = null;
+  function closeUserOptions() {
+    document.getElementById('userOptMenu').classList.remove('open');
+    activeOptionUserId = null;
+  }
+
+  function openUserOptions(ev, userId) {
+    ev.stopPropagation();
+    const menu = document.getElementById('userOptMenu');
+    const btn = ev.currentTarget;
+    const isOpen = menu.classList.contains('open') && activeOptionUserId === userId;
+    closeUserOptions();
+    if (isOpen) return;
+
+    activeOptionUserId = userId;
+    const u = allUsers.find(x => x.id === userId);
+    if (!u) return;
+
+    const rect = btn.getBoundingClientRect();
+    menu.style.top = (rect.bottom + 6) + 'px';
+    menu.style.left = Math.max(8, rect.right - 170) + 'px';
+
+    const isSelf = currentUser && u.id === currentUser.id;
+    const deactBtn = document.getElementById('userOptDeactivate');
+    deactBtn.style.display = isSelf ? 'none' : 'flex';
+
+    document.getElementById('userOptEdit').onclick = function() {
+      closeUserOptions();
+      openEditModal(userId);
+    };
+    document.getElementById('userOptReset').onclick = function() {
+      closeUserOptions();
+      openResetModal(userId, u.full_name || u.username || 'User');
+    };
+    deactBtn.onclick = function() {
+      closeUserOptions();
+      openDeleteModal(userId, u.full_name || u.username || 'User');
+    };
+
+    menu.classList.add('open');
+  }
+
+  document.addEventListener('mousedown', function(e) {
+    if (!e.target.closest('.uopt-btn') && !e.target.closest('#userOptMenu')) closeUserOptions();
+  });
+
+  // ── ADD MODAL ──
+  function openAddModal() {
+    editingUserId = null;
+    document.getElementById('modalTitle').textContent = 'Add User';
+    document.getElementById('editUserId').value = '';
+    document.getElementById('inputFullName').value = '';
+    document.getElementById('inputUsername').value = '';
+    document.getElementById('inputEmail').value = '';
+    document.getElementById('inputRole').value = 'frontline';
+    document.getElementById('inputPassword').value = '';
+    document.getElementById('inputConfirm').value = '';
+    document.getElementById('inputUsername').disabled = false;
+    document.getElementById('passwordLabel').innerHTML = 'Password <span style="color:#c0392b;">*</span>';
+    document.getElementById('confirmLabel').innerHTML = 'Confirm Password <span style="color:#c0392b;">*</span>';
+    document.getElementById('editPasswordNote').style.display = 'none';
+    document.getElementById('statusSection').style.display = 'none';
+    document.getElementById('modalError').textContent = '';
+    document.getElementById('userModal').classList.add('open');
+  }
+
+  // ── EDIT MODAL ──
+  async function openEditModal(id) {
+    editingUserId = id;
+    const result = await ipcRenderer.invoke('auth:getUser', { id });
+    if (!result.success) { alert('Failed to load user: ' + result.error); return; }
+    const u = result.data;
+    document.getElementById('modalTitle').textContent = 'Edit User';
+    document.getElementById('editUserId').value = u.id;
+    document.getElementById('inputFullName').value = u.full_name;
+    document.getElementById('inputUsername').value = u.username;
+    document.getElementById('inputEmail').value = u.email || '';
+    document.getElementById('inputRole').value = u.role;
+    document.getElementById('inputPassword').value = '';
+    document.getElementById('inputConfirm').value = '';
+    document.getElementById('inputUsername').disabled = false;
+    document.getElementById('passwordLabel').innerHTML = 'New Password';
+    document.getElementById('confirmLabel').innerHTML = 'Confirm Password';
+    document.getElementById('editPasswordNote').style.display = 'block';
+    document.getElementById('statusSection').style.display = 'block';
+    document.getElementById('inputActive').value = u.is_active ? 'true' : 'false';
+    document.getElementById('modalError').textContent = '';
+    document.getElementById('userModal').classList.add('open');
+  }
+
+  function closeModal() { document.getElementById('userModal').classList.remove('open'); }
+
+  async function saveUser() {
+    const fullName = document.getElementById('inputFullName').value.trim();
+    const username = document.getElementById('inputUsername').value.trim();
+    const email    = document.getElementById('inputEmail').value.trim();
+    const role     = document.getElementById('inputRole').value;
+    const password = document.getElementById('inputPassword').value;
+    const confirm  = document.getElementById('inputConfirm').value;
+    const errEl    = document.getElementById('modalError');
+
+    if (!fullName || !username || !role) { errEl.textContent = 'Full Name, Username, and Role are required.'; return; }
+
+    if (!editingUserId) {
+      // New user — password required
+      if (!password) { errEl.textContent = 'Password is required for new users.'; return; }
+      if (password !== confirm) { errEl.textContent = 'Passwords do not match.'; return; }
+      if (password.length < 6) { errEl.textContent = 'Password must be at least 6 characters.'; return; }
+
+      const btn = document.getElementById('saveUserBtn');
+      btn.disabled = true;
+      const result = await ipcRenderer.invoke('auth:createUser', { username, password, full_name: fullName, email, role });
+      btn.disabled = false;
+      if (!result.success) { errEl.textContent = result.error; return; }
+    } else {
+      // Edit user
+      if (password && password !== confirm) { errEl.textContent = 'Passwords do not match.'; return; }
+      if (password && password.length < 6) { errEl.textContent = 'Password must be at least 6 characters.'; return; }
+      const isActive = document.getElementById('inputActive').value === 'true';
+
+      const btn = document.getElementById('saveUserBtn');
+      btn.disabled = true;
+      const result = await ipcRenderer.invoke('auth:updateUser', { id: editingUserId, username, full_name: fullName, email, role, is_active: isActive });
+      btn.disabled = false;
+      if (!result.success) { errEl.textContent = result.error; return; }
+
+      // Optional password change
+      if (password) {
+        const pwRes = await ipcRenderer.invoke('auth:resetPassword', { id: editingUserId, newPassword: password });
+        if (!pwRes.success) { errEl.textContent = 'User saved but password reset failed: ' + pwRes.error; }
+      }
+    }
+
+    closeModal();
+    await loadUsers();
+  }
+
+  // ── RESET PASSWORD MODAL ──
+  function openResetModal(id, name) {
+    resetUserId = id;
+    document.getElementById('resetUserName').textContent = name;
+    document.getElementById('resetNewPwd').value = '';
+    document.getElementById('resetConfirmPwd').value = '';
+    document.getElementById('resetError').textContent = '';
+    document.getElementById('resetModal').classList.add('open');
+  }
+  function closeResetModal() { document.getElementById('resetModal').classList.remove('open'); }
+
+  async function doResetPassword() {
+    const pwd = document.getElementById('resetNewPwd').value;
+    const confirm = document.getElementById('resetConfirmPwd').value;
+    const errEl = document.getElementById('resetError');
+    if (!pwd) { errEl.textContent = 'Password is required.'; return; }
+    if (pwd.length < 6) { errEl.textContent = 'Password must be at least 6 characters.'; return; }
+    if (pwd !== confirm) { errEl.textContent = 'Passwords do not match.'; return; }
+    const result = await ipcRenderer.invoke('auth:resetPassword', { id: resetUserId, newPassword: pwd });
+    if (!result.success) { errEl.textContent = result.error; return; }
+    closeResetModal();
+    showToast('Password reset successfully.');
+  }
+
+  // ── DELETE MODAL ──
+  function openDeleteModal(id, name) {
+    deletingUserId = id;
+    document.getElementById('deleteUserName').textContent = name;
+    document.getElementById('deleteModal').classList.add('open');
+  }
+  function closeDeleteModal() { document.getElementById('deleteModal').classList.remove('open'); }
+
+  async function doDeleteUser() {
+    const result = await ipcRenderer.invoke('auth:deleteUser', { id: deletingUserId });
+    if (!result.success) { alert('Failed to deactivate user: ' + result.error); return; }
+    closeDeleteModal();
+    await loadUsers();
+    showToast('User deactivated.');
+  }
+
+  // ── HELPERS ──
+  function showTableMsg(msg) {
+    document.getElementById('usersTableBody').innerHTML = `<tr><td colspan="8" style="text-align:center;padding:30px;color:#aaa;">${msg}</td></tr>`;
+  }
+  function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function logout() { sessionStorage.removeItem('currentUser'); window.location.href = 'login.html'; }
+
+  let toastTimer;
+  function showToast(msg) {
+    let t = document.getElementById('toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'toast';
+      t.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#1a3a6b;color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,0.18);';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3000);
+  }
+</script>
+</body>
+</html>

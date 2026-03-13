@@ -1,0 +1,44 @@
+{
+  "name": "mwptd-system",
+  "version": "1.0.0",
+  "description": "Migrant Workers Protection Division Case Management System",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "init-db": "node src/database/init-db.js",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win"
+  },
+  "keywords": [
+    "MWPTD",
+    "case management",
+    "migrant workers",
+    "electron"
+  ],
+  "author": "DMW CARAGA Region XIII",
+  "license": "ISC",
+  "devDependencies": {
+    "electron": "28.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "dependencies": {
+    "@fortawesome/fontawesome-free": "^7.2.0",
+    "chart.js": "^4.5.1",
+    "dotenv": "^16.3.1",
+    "electron-store": "^8.1.0",
+    "pg": "^8.11.3",
+    "xlsx": "^0.18.5"
+  },
+  "build": {
+    "appId": "gov.ph.dmw.mwptd",
+    "productName": "MWPTD System",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "assets/dmw-seal.ico"
+    }
+  }
+}

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Help - MWPTD System</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    .help-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    .help-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .help-card-header {
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 18px;
+      font-weight: 600;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .help-card-body {
+      padding: 16px 18px;
+      font-size: 14px;
+      color: var(--text-dark);
+      line-height: 1.7;
+    }
+    .help-card-body ol, .help-card-body ul {
+      padding-left: 18px;
+      margin: 8px 0 0 0;
+    }
+    .help-card-body li { margin-bottom: 4px; }
+    .shortcut-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .shortcut-table th { background: #f4f6fa; font-weight: 600; padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    .shortcut-table td { padding: 6px 10px; border-bottom: 1px solid #f0f0f0; }
+    .kbd { display: inline-block; background: #eee; border: 1px solid #ccc; border-radius: 4px; padding: 2px 7px; font-family: monospace; font-size: 12px; }
+    .trouble-item { margin-bottom: 12px; }
+    .trouble-item strong { color: var(--navy); }
+    .contact-info { display: flex; flex-direction: column; gap: 10px; }
+    .contact-row { display: flex; align-items: center; gap: 10px; }
+    .contact-icon { font-size: 20px; }
+    .contact-label { font-size: 12px; color: var(--text-muted); }
+    .contact-val { font-weight: 600; font-size: 14px; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar no-print">
+    <div class="sidebar-brand">
+      <img src="../../../assets/dmw-seal.png" alt="DMW" onerror="this.style.display='none'">
+      <div class="brand-text">
+        <div class="brand-title">DMW &ndash; CARAGA</div>
+        <div class="brand-sub">MWPTD System</div>
+        <div class="brand-caption">Protection Division</div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Main</div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html"><i class="nav-icon fas fa-house"></i> Dashboard</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Case Management</div>
+      <nav class="sidebar-nav">
+        <a href="entry-form.html" onclick="sessionStorage.removeItem('editCaseId')"><i class="nav-icon fas fa-pen-to-square"></i> New Case Entry</a>
+        <a href="cases-list.html"><i class="nav-icon fas fa-clipboard-list"></i> All Cases</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Forms</div>
+      <nav class="sidebar-nav">
+        <a href="lad-form.html"><i class="nav-icon fas fa-file-lines"></i> LAD Form</a>
+        <a href="pre-employment-form.html"><i class="nav-icon fas fa-file-lines"></i> Pre-Employment</a>
+        <a href="post-employment-form.html"><i class="nav-icon fas fa-file-lines"></i> Post-Employment</a>
+        <a href="sena-form.html"><i class="nav-icon fas fa-file-lines"></i> SENA Form</a>
+        <a href="mediation-form.html"><i class="nav-icon fas fa-scale-balanced"></i> Mediation Form</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Reports</div>
+      <nav class="sidebar-nav">
+        <a href="sprs-report.html"><i class="nav-icon fas fa-file-lines"></i> SPRS Report</a>
+        <a href="statistics.html"><i class="nav-icon fas fa-file-lines"></i> Statistics</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Planner</div>
+      <nav class="sidebar-nav">
+        <a href="calendar.html"><i class="nav-icon fas fa-calendar-days"></i> Calendar &amp; Events</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Documents</div>
+      <nav class="sidebar-nav">
+        <a href="files.html"><i class="nav-icon fas fa-folder-open"></i> File Management</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">System</div>
+      <nav class="sidebar-nav">
+        <a href="users.html"><i class="nav-icon fas fa-users-gear"></i> User Management</a>
+        <a href="profile.html"><i class="nav-icon fas fa-circle-user"></i> My Profile</a>
+        <a href="help.html" class="active"><i class="nav-icon fas fa-circle-question"></i> Help</a>
+        <a href="#" onclick="logout()"><i class="nav-icon fas fa-right-from-bracket"></i> Logout</a>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- TOPBAR -->
+  <div class="topbar no-print">
+    <div class="topbar-title">Help & Documentation</div>
+    <div class="topbar-actions">
+      <div class="topbar-user" id="userName">Loading...</div>
+    </div>
+  </div>
+
+  <!-- PAGE CONTENT -->
+  <main class="page-content">
+    <div class="container">
+
+      <div class="help-grid">
+
+        <!-- Getting Started -->
+        <div class="help-card">
+          <div class="help-card-header">Getting Started</div>
+          <div class="help-card-body">
+            <strong>Default Login Credentials:</strong>
+            <ul>
+              <li>Username: <strong>admin</strong></li>
+              <li>Password: <strong>admin123</strong></li>
+            </ul>
+            <strong>System Features:</strong>
+            <ul>
+              <li>Case entry and tracking</li>
+              <li>Legal assistance forms (LAD, SENA, Mediation)</li>
+              <li>Pre/Post employment complaint forms</li>
+              <li>SPRS monthly reporting</li>
+              <li>Case statistics and analytics</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Case Entry Guide -->
+        <div class="help-card">
+          <div class="help-card-header">Frontline Staff Guide: Case Entry</div>
+          <div class="help-card-body">
+            <strong>Follow these steps:</strong>
+            <ol>
+              <li>Click <strong>New Case Entry</strong> on the sidebar.</li>
+              <li>Fill in client personal information and contact details.</li>
+              <li>Select the nature of the case and destination country.</li>
+              <li>Enter employment and agency details if applicable.</li>
+              <li>Click <strong>Save Case</strong> to register the case.</li>
+            </ol>
+            <p style="margin-top:8px;">After saving, you can attach forms (LAD, SENA, etc.) from the case details view.</p>
+          </div>
+        </div>
+
+        <!-- Forms Management -->
+        <div class="help-card">
+          <div class="help-card-header">Forms Management</div>
+          <div class="help-card-body">
+            <ul>
+              <li><strong>LAD Form:</strong> Legal Assistance and Documentation for clients needing legal help.</li>
+              <li><strong>Pre-Employment:</strong> Complaint form for issues before deployment.</li>
+              <li><strong>Post-Employment:</strong> Complaint form for issues after or during deployment.</li>
+              <li><strong>SENA Form:</strong> Single Entry Approach � rapid conciliation/mediation of labor disputes.</li>
+              <li><strong>Mediation Form:</strong> Records mediation conferences and disposition outcomes.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- ADR Process -->
+        <div class="help-card">
+          <div class="help-card-header">ADR &amp; Conference Tracking</div>
+          <div class="help-card-body">
+            <strong>ADR Process:</strong>
+            <ol>
+              <li>File a SENA request (SENA Form).</li>
+              <li>Schedule the mandatory conference (1st, 2nd, 3rd).</li>
+              <li>Record the conference proceedings in the Mediation Form.</li>
+              <li>Document the outcome: Settled, Archived, or Referred.</li>
+            </ol>
+            <p style="margin-top:8px;">For settled cases, record the settlement amount and date in the case details.</p>
+          </div>
+        </div>
+
+        <!-- SPRS Reporting Guide -->
+        <div class="help-card">
+          <div class="help-card-header">SPRS Reporting Guide</div>
+          <div class="help-card-body">
+            <strong>Monthly Reporting Steps:</strong>
+            <ol>
+              <li>Navigate to <strong>SPRS Report</strong> in the sidebar.</li>
+              <li>Select the reporting year and month.</li>
+              <li>Enter Male/Female counts for each SPRS indicator.</li>
+              <li>The system auto-calculates totals.</li>
+              <li>Enter settled cases count and total settlement amount.</li>
+              <li>Add remarks if needed, then click <strong>Save Report</strong>.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Keyboard Shortcuts -->
+        <div class="help-card">
+          <div class="help-card-header">Keyboard Shortcuts</div>
+          <div class="help-card-body">
+            <table class="shortcut-table">
+              <thead>
+                <tr><th>Shortcut</th><th>Action</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><span class="kbd">Ctrl+H</span></td><td>Go to Dashboard</td></tr>
+                <tr><td><span class="kbd">Ctrl+N</span></td><td>New Case Entry</td></tr>
+                <tr><td><span class="kbd">Ctrl+Shift+C</span></td><td>All Cases List</td></tr>
+                <tr><td><span class="kbd">Ctrl+R</span></td><td>SPRS Report</td></tr>
+                <tr><td><span class="kbd">Ctrl+L</span></td><td>Open Help</td></tr>
+                <tr><td><span class="kbd">Ctrl+Q</span></td><td>Logout</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Troubleshooting -->
+        <div class="help-card">
+          <div class="help-card-header">Troubleshooting</div>
+          <div class="help-card-body">
+            <div class="trouble-item">
+              <strong>Cannot Login</strong><br>
+              Ensure username/password are correct. Default: admin / admin123. Check Caps Lock.
+            </div>
+            <div class="trouble-item">
+              <strong>Database Connection Error</strong><br>
+              Verify PostgreSQL is running on localhost:5432. Check that the <code>MWPTD_db</code> database exists.
+            </div>
+            <div class="trouble-item">
+              <strong>Data Not Saving</strong><br>
+              All required fields must be filled. Check the browser console (F12) for error messages.
+            </div>
+            <div class="trouble-item">
+              <strong>Forms Not Generating</strong><br>
+              Ensure the case record was saved before opening a form. Use the Case ID lookup on each form page.
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact Support -->
+        <div class="help-card">
+          <div class="help-card-header">Contact Support</div>
+          <div class="help-card-body">
+            <div class="contact-info">
+              <div class="contact-row">
+                <div class="contact-icon"><i class="fas fa-envelope"></i></div>
+                <div>
+                  <div class="contact-label">Email</div>
+                  <div class="contact-val">mwptd.caraga@dmw.gov.ph</div>
+                </div>
+              </div>
+              <div class="contact-row">
+                <div class="contact-icon"><i class="fas fa-phone"></i></div>
+                <div>
+                  <div class="contact-label">Phone</div>
+                  <div class="contact-val">(085) 123-4567</div>
+                </div>
+              </div>
+              <div class="contact-row">
+                <div class="contact-icon"><i class="fas fa-building"></i></div>
+                <div>
+                  <div class="contact-label">Office</div>
+                  <div class="contact-val">DMW Regional Office &ndash; CARAGA<br>Migrant Workers Protection &amp; Training Division</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /help-grid -->
+
+    </div>
+  </main>
+</div>
+
+<script>
+  const currentUser = JSON.parse(sessionStorage.getItem('currentUser') || 'null');
+  if (!currentUser) { window.location.href = 'login.html'; }
+  document.getElementById('userName').textContent = currentUser.full_name;
+  function navigate(page) { window.location.href = page; }
+  function logout() { sessionStorage.clear(); window.location.href = 'login.html'; }
+</script>
+  <script src="../scripts/sidebar-toggle.js"></script>
+</body>
+</html>

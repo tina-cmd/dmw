@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SENA Form - MWPTD System</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    .dmw-doc {
+      width: min(100%, 210mm);
+      min-height: 297mm;
+      margin: 0 auto;
+      background: #fff;
+      font-family: Arial, sans-serif; font-size: 9.5px; color: #000;
+      padding: 8mm 9mm;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+    }
+    .dmw-doc input[type="text"],
+    .dmw-doc input[type="tel"],
+    .dmw-doc input[type="number"] {
+      border: none !important; border-bottom: 1px solid #000 !important;
+      border-radius: 0 !important; box-shadow: none !important;
+      background: transparent !important; outline: none;
+      font-size: 9.5px; font-family: Arial,sans-serif;
+      padding: 0 2px; height: 16px; width: auto !important;
+    }
+    .dmw-doc input[type="checkbox"] {
+      margin: 0 2px 0 0; width: 11px !important; height: 11px !important;
+      border: none !important; border-radius: 0 !important;
+      box-shadow: none !important; background: transparent !important; cursor: pointer;
+    }
+    .dmw-hdr-table { width: 100%; border-collapse: collapse; border: 1.5px solid #000; }
+    .dmw-hdr-table td { border: 1px solid #000; padding: 4px 6px; vertical-align: top; }
+    .dmw-hdr-left  { width: 22%; font-size: 8px; line-height: 1.3; }
+    .dmw-hdr-center { width: 56%; text-align: center; font-size: 9px; line-height: 1.5; }
+    .dmw-hdr-right { width: 22%; text-align: center; vertical-align: middle !important; }
+    .dmw-dept-title { font-size: 11px; font-weight: bold; }
+    .dmw-region { font-size: 9.5px; font-weight: bold; }
+    .dmw-sena-title {
+      border: 1.5px solid #000; border-top: none; text-align: center;
+      font-size: 10px; font-weight: bold; padding: 3px; letter-spacing: 1px;
+    }
+    .dmw-ref-row {
+      border: 1.5px solid #000; border-top: none;
+      padding: 3px 8px; display: flex; align-items: center; gap: 4px; font-weight: bold;
+    }
+    .dmw-body { display: flex; border: 1.5px solid #000; border-top: none; flex: 1 1 auto; min-height: 0; }
+    .dmw-left  { flex: 0 0 56%; min-width: 0; border-right: 1.5px solid #000; display: flex; flex-direction: column; }
+    .dmw-right { flex: 0 0 44%; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+    .dmw-cell  { padding: 3px 7px; border-bottom: 1px solid #000; overflow: visible; }
+    .dmw-cell:last-child  { border-bottom: none; }
+    .dmw-right .dmw-cell:last-child { flex: 1; }
+    .d-row { display: flex; align-items: baseline; gap: 3px; flex-wrap: nowrap; min-width: 0; }
+    .d-row + .d-row { margin-top: 2px; }
+    .d-lbl    { font-weight: bold; white-space: nowrap; flex-shrink: 0; font-size: 9px; }
+    .d-sublbl { font-style: italic; font-size: 8px; color: #333; white-space: nowrap; flex-shrink: 0; }
+    .d-grow   { flex: 1; min-width: 0; }
+    .d-chk    { display: flex; align-items: center; gap: 2px; }
+    .d-chk label { white-space: nowrap; font-size: 9px; }
+    .nature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 6px; margin-top: 2px; }
+    .nature-grid .d-chk label { font-size: 8.5px; }
+    .sec-hdr { font-weight: bold; font-size: 9px; margin-bottom: 2px; }
+    .cmpl-table { width: 100%; border-collapse: collapse; margin-top: 3px; table-layout: fixed; }
+    .cmpl-table th { border: 1px solid #000; padding: 2px 4px; font-size: 8.5px; text-align: center; background: #f5f5f5; color: #000 !important; text-transform: none !important; letter-spacing: normal !important; font-weight: bold !important; overflow: hidden; }
+    .cmpl-table td { border: 1px solid #000; padding: 1px 3px; height: 14px; overflow: hidden; }
+    .cmpl-table td input { width: 100% !important; border: none !important; border-bottom: none !important; box-shadow: none !important; background: transparent !important; height: 13px !important; padding: 0 2px !important; }
+    .cmpl-table td input[type="text"] { border: none !important; border-bottom: none !important; box-shadow: none !important; }
+    .dmw-bottom { display: flex; border: 1.5px solid #000; border-top: none; }
+    .dmw-bottom-left  { flex: 0 0 58%; min-width: 0; border-right: 1.5px solid #000; padding: 4px 7px; }
+    .dmw-bottom-right { flex: 0 0 42%; min-width: 0; padding: 4px 7px; }
+    .claims-hdr { font-weight: bold; font-size: 9px; border-bottom: 1px solid #000; padding-bottom: 2px; margin-bottom: 3px; }
+    .claims-sect-title { font-weight: bold; font-size: 8.5px; margin-top: 4px; margin-bottom: 1px; }
+    .claims-indent { margin-left: 10px; }
+    .d-chk-sm { display: flex; align-items: center; gap: 2px; margin-top: 1px; }
+    .d-chk-sm label { font-size: 8.5px; }
+    .d-chk-sm input[type="checkbox"] { flex-shrink: 0; }
+    .u-input {
+      flex: 1; min-width: 0; border: none !important; border-bottom: 1px solid #000 !important;
+      border-radius: 0 !important; box-shadow: none !important; background: transparent !important;
+      font-size: 8.5px; height: 13px; margin-left: 3px; width: auto !important; outline: none;
+      font-family: Arial, sans-serif; padding: 0 2px;
+    }
+    .u-input-full {
+      width: 100% !important; border: none !important; border-bottom: 1px solid #000 !important;
+      border-radius: 0 !important; box-shadow: none !important; background: transparent !important;
+      font-size: 9px; height: 14px; display: block; outline: none;
+      font-family: Arial, sans-serif; padding: 0 2px;
+    }
+    .dmw-footer { border: 1.5px solid #000; border-top: none; }
+    .dmw-sig-row { display: flex; border-bottom: 1px solid #000; }
+    .dmw-sig-row:last-child { border-bottom: none; }
+    .dmw-sig-cell { flex: 1; padding: 5px 10px; text-align: center; border-right: 1px solid #000; }
+    .dmw-sig-cell:last-child { border-right: none; }
+    .dmw-sig-line {
+      border-bottom: 1px solid #000;
+      min-height: 22px;
+      margin-bottom: 2px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0 6px 2px;
+      box-sizing: border-box;
+    }
+    .dmw-sig-line .dmw-sig-line-value {
+      width: 100%;
+      border: none !important;
+      border-bottom: none !important;
+      box-shadow: none !important;
+      outline: none !important;
+      background: transparent !important;
+      font-size: 9.5px;
+      font-weight: bold;
+      text-align: center;
+      line-height: 1;
+      font-family: Arial, sans-serif;
+      padding: 0;
+    }
+    .dmw-sig-line .dmw-sig-line-value.date-value {
+      font-weight: normal;
+    }
+    .interviewer-line {
+      padding-top: 3px;
+    }
+    .dmw-sig-name { font-weight: bold; font-size: 9.5px; min-height: 18px; text-align: center; }
+    .dmw-sig-cap  { font-size: 8px; font-weight: bold; }
+    .dmw-sig-cap-tight { margin-top: 2px; }
+    .dmw-others-table { width: 100%; border-collapse: collapse; }
+    .dmw-others-table th { border: 1px solid #000; padding: 2px 4px; font-size: 8.5px; font-weight: bold; text-align: center !important; background: #f0f0f0 !important; color: #000 !important; text-transform: none !important; letter-spacing: normal !important; }
+    .dmw-others-table td { border: 1px solid #000; height: 18px; padding: 0 3px; }
+    .dmw-others-table td input[type="text"] { width: 100% !important; border: none !important; border-bottom: none !important; box-shadow: none !important; height: 16px !important; }
+    @media print {
+      @page { size: A4 portrait; margin: 6mm; }
+      .no-print, .sidebar, .topbar { display: none !important; }
+      html, body { margin: 0 !important; padding: 0 !important; background: white !important; width: 100% !important; }
+      .app-shell { display: block !important; width: 100% !important; }
+      .page-content {
+        margin: 0 !important; padding: 0 !important;
+        margin-left: 0 !important; width: 100% !important;
+        max-width: 100% !important; left: 0 !important;
+      }
+      .container { padding: 0 !important; margin: 0 !important; max-width: 100% !important; width: 100% !important; }
+      .dmw-doc {
+        border: none !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: calc(297mm - 12mm) !important;
+        box-shadow: none !important;
+        box-sizing: border-box !important;
+        display: flex !important;
+        flex-direction: column !important;
+        font-size: 8.15px !important;
+      }
+      .dmw-hdr-table td { padding: 2px 4px !important; }
+      .dmw-hdr-left  { font-size: 6.8px !important; line-height: 1.2 !important; }
+      .dmw-hdr-center { font-size: 7.2px !important; line-height: 1.22 !important; }
+      .dmw-hdr-right { font-size: 7px !important; }
+      .dmw-dept-title { font-size: 8.5px !important; }
+      .dmw-region { font-size: 7.5px !important; }
+      .dmw-sena-title { padding: 1px !important; font-size: 8.5px !important; letter-spacing: 0.4px !important; }
+      .dmw-ref-row { padding: 1px 6px !important; gap: 3px !important; font-size: 7.5px !important; }
+      .dmw-body { min-height: 0 !important; }
+      .dmw-cell { padding: 1px 4px !important; }
+      .d-row + .d-row { margin-top: 0 !important; }
+      .d-lbl { font-size: 7.1px !important; }
+      .d-sublbl { font-size: 6.5px !important; }
+      .d-chk label, .nature-grid .d-chk label { font-size: 7.1px !important; }
+      .sec-hdr { font-size: 7.2px !important; margin-bottom: 1px !important; }
+      .nature-grid { gap: 0 4px !important; margin-top: 1px !important; }
+      .dmw-doc input[type="text"],
+      .dmw-doc input[type="tel"],
+      .dmw-doc input[type="number"] { height: 10px !important; font-size: 7.6px !important; padding: 0 1px !important; }
+      .dmw-doc input[type="checkbox"],
+      .d-chk-sm input[type="checkbox"] { width: 7px !important; height: 7px !important; }
+      .u-input { height: 9px !important; font-size: 7px !important; margin-left: 2px !important; }
+      .u-input-full { height: 9px !important; font-size: 7.2px !important; margin-bottom: 0 !important; }
+      .dmw-bottom-left, .dmw-bottom-right { padding: 2px 4px !important; }
+      .dmw-bottom { flex: 1 1 auto !important; }
+      .dmw-footer { margin-top: auto !important; }
+      .claims-hdr { font-size: 7.2px !important; padding-bottom: 1px !important; margin-bottom: 1px !important; }
+      .claims-sect-title { font-size: 6.9px !important; margin-top: 2px !important; margin-bottom: 0 !important; }
+      .claims-indent { margin-left: 6px !important; }
+      .d-chk-sm { gap: 1px !important; margin-top: 0 !important; line-height: 1.12 !important; }
+      .d-chk-sm label { font-size: 6.9px !important; }
+      .dmw-bottom-right div[style*="min-height:14px"] { min-height: 3px !important; margin: 1px 0 !important; }
+      .cmpl-table th,
+      .dmw-others-table th { font-size: 6.9px !important; padding: 1px 2px !important; }
+      .cmpl-table td { height: 9px !important; padding: 0 2px !important; }
+      .dmw-others-table td { height: 10px !important; padding: 0 2px !important; }
+      .dmw-sig-cell { padding: 3px 6px !important; }
+      .dmw-sig-line { min-height: 13px !important; margin-bottom: 0 !important; padding: 0 4px 2px !important; }
+      .dmw-sig-line .dmw-sig-line-value { font-size: 7.2px !important; }
+      .dmw-sig-cap,
+      .dmw-footer div[style*="font-size:8px"] { font-size: 6.8px !important; line-height: 1.2 !important; }
+      .dmw-sig-cap-tight { margin-top: 3px !important; }
+      .sig-block-spaced { gap: 3px !important; }
+      .interviewer-line { min-height: 15px !important; padding-top: 4px !important; }
+      #sena_sig_interviewer { letter-spacing: 0.1px !important; }
+      .dmw-footer div[style*="min-height:30px"] { min-height: 12px !important; }
+    }
+
+    /* ── Form Action Bar (fbar) ──────────────────────────────────────────── */
+    .fbar { background: linear-gradient(135deg, var(--primary-color) 0%, #2a5aa0 100%); border-radius: 8px; margin-bottom: 12px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .fbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .fbar-search-wrap { display: flex; align-items: center; position: relative; }
+    .fbar-toggle-btn { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.3); border-radius: 20px; padding: 6px 16px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 7px; white-space: nowrap; transition: background 0.15s; }
+    .fbar-toggle-btn:hover { background: rgba(255,255,255,0.28); }
+    .fbar-toggle-btn.fading-in { animation: fbarBtnIn 0.22s ease forwards; }
+    @keyframes fbarBtnIn { from { opacity: 0; transform: scale(0.88); } to { opacity: 1; transform: scale(1); } }
+    .fbar-input-wrap { display: none; align-items: center; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.4); border-radius: 22px; overflow: hidden; }
+    .fbar-input-wrap.expanded { display: flex; animation: fbarExpand 0.22s ease forwards; }
+    .fbar-input-wrap.collapsing { display: flex !important; animation: fbarCollapse 0.2s ease forwards; pointer-events: none; }
+    @keyframes fbarExpand { from { opacity: 0; transform: scaleX(0.75); transform-origin: left center; } to { opacity: 1; transform: scaleX(1); } }
+    @keyframes fbarCollapse { from { opacity: 1; transform: scaleX(1); transform-origin: left center; } to { opacity: 0; transform: scaleX(0.75); } }
+    .fbar-inner { background: transparent !important; border: none !important; box-shadow: none !important; outline: none !important; color: #fff; font-size: 12.5px; padding: 7px 6px; width: 200px; }
+    .fbar-inner:focus { border: none !important; box-shadow: none !important; outline: none !important; }
+    .fbar-inner::placeholder { color: rgba(255,255,255,0.5); }
+    .fbar-go-btn { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.85); border: none; border-left: 1px solid rgba(255,255,255,0.25); cursor: pointer; padding: 0 12px; font-size: 12px; align-self: stretch; transition: background 0.15s; }
+    .fbar-go-btn:hover { background: rgba(255,255,255,0.28); color: #fff; }
+    .fbar-close-btn { background: transparent; border: none; color: rgba(255,255,255,0.65); cursor: pointer; padding: 0 10px; font-size: 13px; line-height: 1; transition: color 0.15s; }
+    .fbar-close-btn:hover { color: #fff; }
+    #searchStatus { font-size: 11.5px; font-weight: 700; padding: 4px 11px; border-radius: 20px; white-space: nowrap; border: 1px solid transparent; }
+    #searchStatus:empty { display: none; }
+    #searchStatus.status-found    { background: rgba(52,211,153,0.2); color: #6ee7b7; border-color: rgba(52,211,153,0.3); }
+    #searchStatus.status-notfound { background: rgba(252,165,165,0.2); color: #fca5a5; border-color: rgba(252,165,165,0.3); }
+    .fbar-suggestions { display: none; position: absolute; top: calc(100% + 6px); left: 0; background: #fff; border: 1px solid #dde6f5; border-radius: 10px; box-shadow: 0 8px 28px rgba(10,30,80,0.15); min-width: 270px; z-index: 1000; overflow: hidden; }
+    .fbar-suggestions.open { display: block; animation: fbarExpand 0.18s ease forwards; }
+    .fbar-sug-item { display: flex; align-items: center; gap: 10px; padding: 9px 14px; font-size: 13px; color: #2c3e50; cursor: pointer; border-bottom: 1px solid #f0f4fb; transition: background 0.1s; }
+    .fbar-sug-item:last-child { border-bottom: none; }
+    .fbar-sug-item:hover, .fbar-sug-item.active { background: #eef4ff; }
+    .fbar-sug-name { font-weight: 700; flex: 1; color: #1a2a4a; }
+    .fbar-sug-id   { font-size: 11px; color: #8aa0c0; white-space: nowrap; }
+    .fbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .fbar-btn { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.28); border-radius: 20px; padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: background 0.15s; }
+    .fbar-btn:hover { background: rgba(255,255,255,0.28); }
+    .fbar-btn-pdf { background: rgba(185,28,28,0.75); border-color: rgba(185,28,28,0.8); }
+    .fbar-btn-pdf:hover { background: rgba(153,27,27,0.9); }
+    .fbar-btn-ghost { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.18); color: rgba(255,255,255,0.6); }
+    .fbar-btn-ghost:hover { background: rgba(255,255,255,0.16); color: #fff; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar no-print">
+    <div class="sidebar-brand">
+      <img src="../../../assets/dmw-seal.png" alt="DMW" onerror="this.style.display='none'">
+      <div class="brand-text">
+        <div class="brand-title">DMW &ndash; CARAGA</div>
+        <div class="brand-sub">MWPTD System</div>
+        <div class="brand-caption">Protection Division</div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Main</div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html"><i class="nav-icon fas fa-house"></i> Dashboard</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Case Management</div>
+      <nav class="sidebar-nav">
+        <a href="entry-form.html" onclick="sessionStorage.removeItem('editCaseId')"><i class="nav-icon fas fa-pen-to-square"></i> New Case Entry</a>
+        <a href="cases-list.html"><i class="nav-icon fas fa-clipboard-list"></i> All Cases</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Forms</div>
+      <nav class="sidebar-nav">
+        <a href="lad-form.html"><i class="nav-icon fas fa-file-lines"></i> LAD Form</a>
+        <a href="pre-employment-form.html"><i class="nav-icon fas fa-file-lines"></i> Pre-Employment</a>
+        <a href="post-employment-form.html"><i class="nav-icon fas fa-file-lines"></i> Post-Employment</a>
+        <a href="sena-form.html" class="active"><i class="nav-icon fas fa-file-lines"></i> SENA Form</a>
+        <a href="mediation-form.html"><i class="nav-icon fas fa-scale-balanced"></i> Mediation Form</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Reports</div>
+      <nav class="sidebar-nav">
+        <a href="sprs-report.html"><i class="nav-icon fas fa-file-lines"></i> SPRS Report</a>
+        <a href="statistics.html"><i class="nav-icon fas fa-file-lines"></i> Statistics</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Planner</div>
+      <nav class="sidebar-nav">
+        <a href="calendar.html"><i class="nav-icon fas fa-calendar-days"></i> Calendar &amp; Events</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Documents</div>
+      <nav class="sidebar-nav">
+        <a href="files.html"><i class="nav-icon fas fa-folder-open"></i> File Management</a>
+      </nav>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">System</div>
+      <nav class="sidebar-nav">
+        <a href="users.html"><i class="nav-icon fas fa-users-gear"></i> User Management</a>
+        <a href="profile.html"><i class="nav-icon fas fa-circle-user"></i> My Profile</a>
+        <a href="help.html"><i class="nav-icon fas fa-circle-question"></i> Help</a>
+      </nav>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar" id="userAvatar">?</div>
+        <div>
+          <div class="sidebar-user-name" id="sidebarUserName">Loading...</div>
+          <div class="sidebar-user-role" id="sidebarUserRole"></div>
+        </div>
+      </div>
+      <nav class="sidebar-nav" style="padding:0;">
+        <button onclick="navigate('dashboard.html')" style="color:#aac8ff;">
+          <i class="nav-icon fas fa-arrow-left"></i> Back to Dashboard
+        </button>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="topbar no-print">
+    <div class="topbar-title">SENA Form</div>
+    <div class="topbar-actions">
+      <div class="topbar-user" id="userName">Loading...</div>
+    </div>
+  </div>
+
+  <main class="page-content">
+    <div class="container">
+
+      <!-- Control bar -->
+      <div class="fbar no-print">
+        <div class="fbar-left">
+          <div class="fbar-search-wrap">
+            <button class="fbar-toggle-btn" id="fbarToggleBtn" onclick="openFSearch()">
+              <i class="fas fa-search"></i> Search Case
+            </button>
+            <div class="fbar-input-wrap" id="fbarInputWrap">
+              <i class="fas fa-search" style="color:rgba(255,255,255,0.5);padding:0 4px 0 12px;font-size:11px;flex-shrink:0;"></i>
+              <input type="text" id="caseSearch" class="fbar-inner" placeholder="Case # or name..."
+                     oninput="onFSearchInput(this.value)"
+                     onkeydown="handleFSearchKey(event)">
+              <button class="fbar-close-btn" onclick="closeFSearch()" title="Close"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div class="fbar-suggestions" id="fbarSuggestions"></div>
+          </div>
+          <div id="searchStatus"></div>
+        </div>
+        <div class="fbar-actions">
+          <button class="fbar-btn" onclick="previewPdf()"><i class="fas fa-eye"></i> Preview</button>
+          <button class="fbar-btn" onclick="printForm()"><i class="fas fa-print"></i> Print</button>
+          <button class="fbar-btn fbar-btn-pdf" onclick="savePdf()"><i class="fas fa-file-pdf"></i> PDF</button>
+          <button class="fbar-btn fbar-btn-ghost" onclick="clearForm()"><i class="fas fa-trash-alt"></i> Clear</button>
+        </div>
+      </div>
+
+      <!-- DMW SENA DOCUMENT -->
+      <div class="dmw-doc" id="dmwDoc">
+
+        <!-- HEADER -->
+        <table class="dmw-hdr-table">
+          <tr>
+            <td class="dmw-hdr-left">
+              <strong>DMW-SENA Form No. 2</strong><br>
+              (Request for Assistance Form for Overseas Filipino Worker)
+            </td>
+            <td class="dmw-hdr-center">
+              Republic of the Philippines<br>
+              <span class="dmw-dept-title">DEPARTMENT OF MIGRANT WORKERS</span><br>
+              <span class="dmw-region">CARAGA REGION XIII</span><br>
+              ADJUDICATION BUREAU-ALTERNATIVE DISPUTE RESOLUTION DIVISION<br>
+              <em style="font-size:8px;">Esquina Dos building (3rd floor) JC Aquino Avenue corner Dorongan Road, Butuan City</em>
+            </td>
+            <td class="dmw-hdr-right">
+              <div style="font-weight:bold;margin-bottom:4px;">Date Filed:</div>
+              <input type="text" id="sena_date_filed"
+                style="width:90px !important;text-align:center;border:none !important;border-bottom:1px solid #000 !important;border-radius:0 !important;box-shadow:none !important;background:transparent !important;font-size:9.5px;">
+            </td>
+          </tr>
+        </table>
+
+        <!-- TITLE -->
+        <div class="dmw-sena-title">SINGLE-ENTRY APPROACH (SEnA)</div>
+
+        <!-- REFERENCE NO -->
+        <div class="dmw-ref-row">
+          <span>REFERENCE NO.: SEAD-</span>
+          <input type="text" id="sena_ref1" style="width:40px !important;text-align:center;border:none !important;border-bottom:1px solid #000 !important;border-radius:0 !important;box-shadow:none !important;background:transparent !important;font-size:9.5px;">
+          <span>-</span>
+          <input type="text" id="sena_ref2" style="width:40px !important;text-align:center;border:none !important;border-bottom:1px solid #000 !important;border-radius:0 !important;box-shadow:none !important;background:transparent !important;font-size:9.5px;">
+          <span>-</span>
+          <input type="text" id="sena_ref3" style="width:50px !important;text-align:center;border:none !important;border-bottom:1px solid #000 !important;border-radius:0 !important;box-shadow:none !important;background:transparent !important;font-size:9.5px;">
+        </div>
+
+        <!-- MAIN BODY -->
+        <div class="dmw-body">
+
+          <!-- ===== LEFT COLUMN ===== -->
+          <div class="dmw-left">
+
+            <div class="dmw-cell">
+              <div class="d-row">
+                <span class="d-lbl">&#10003; Name of Requesting Party</span>
+                <span class="d-sublbl">(Pangalan):</span>
+                <input type="text" id="sena_req_name" class="d-grow">
+              </div>
+            </div>
+
+            <div class="dmw-cell">
+              <div class="d-row">
+                <span class="d-lbl">&#10003; Address</span>
+                <span class="d-sublbl">(Tirahan):</span>
+                <input type="text" id="sena_req_address" class="d-grow">
+              </div>
+            </div>
+
+            <div class="dmw-cell">
+              <div class="d-row">
+                <span class="d-lbl">Telephone/Cellphone/Fax/eMail Address:</span>
+                <input type="text" id="sena_req_tel" class="d-grow">
+              </div>
+            </div>
+
+            <div class="dmw-cell">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="d-lbl">Please check:</span>
+                <div class="d-chk"><input type="checkbox" id="chk_deployed"><label for="chk_deployed">&#10003; Deployed</label></div>
+                <div style="border:1px solid #555;width:12px;height:12px;display:inline-block;flex-shrink:0;"></div>
+                <div class="d-chk" style="margin-left:4px;"><input type="checkbox" id="chk_not_deployed"><label for="chk_not_deployed">Not Deployed</label></div>
+                <div style="border:1px solid #555;width:12px;height:12px;display:inline-block;flex-shrink:0;"></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px;">
+                <div class="d-chk"><input type="checkbox" id="chk_male"><label for="chk_male">&#10003; Male</label></div>
+                <div style="border:1px solid #555;width:12px;height:12px;display:inline-block;flex-shrink:0;"></div>
+                <div class="d-chk" style="margin-left:4px;"><input type="checkbox" id="chk_female"><label for="chk_female">Female</label></div>
+                <div style="border:1px solid #555;width:12px;height:12px;display:inline-block;flex-shrink:0;"></div>
+                <span class="d-lbl" style="margin-left:6px;">Age:</span>
+                <input type="number" id="sena_age"
+                  style="width:40px !important;border:none !important;border-bottom:1px solid #000 !important;border-radius:0 !important;box-shadow:none !important;background:transparent !important;font-size:9.5px;outline:none;height:16px;padding:0 2px;">
+              </div>
+            </div>
+
+
+            <div class="dmw-cell">
+              <div class="sec-hdr">&#10003; Nature of Work:</div>
+              <div class="nature-grid">
+                <div class="d-chk"><input type="checkbox" id="chk_household"><label for="chk_household">Household Service</label></div>
+                <div class="d-chk"><input type="checkbox" id="chk_seafarer"><label for="chk_seafarer">Seafarer</label></div>
+                <div class="d-chk"><input type="checkbox" id="chk_medical"><label for="chk_medical">Medical Professional</label></div>
+                <div class="d-chk"><input type="checkbox" id="chk_offshore"><label for="chk_offshore">Offshore worker</label></div>
+                <div class="d-chk"><input type="checkbox" id="chk_engineering"><label for="chk_engineering">Engineering Professional</label></div>
+                <div class="d-chk"><input type="checkbox" id="chk_construction"><label for="chk_construction">Construction Laborer</label></div>
+                <div class="d-chk"><input type="checkbox" id="chk_caregiver"><label for="chk_caregiver">Caregiver</label></div>
+                <div class="d-chk"><input type="checkbox" id="chk_plumber"><label for="chk_plumber">Plumber/Fitter</label></div>
+                <div class="d-chk"><input type="checkbox" id="chk_manufacturing"><label for="chk_manufacturing">Manufacturing Laborer</label></div>
+                <div class="d-chk"><input type="checkbox" id="chk_welder"><label for="chk_welder">Welder/Cutter</label></div>
+                <div class="d-chk"><input type="checkbox" id="chk_hotel"><label for="chk_hotel">Hotel Staff</label></div>
+                <div class="d-chk"><input type="checkbox" id="chk_cleaner"><label for="chk_cleaner">Cleaner/Helper</label></div>
+                <div class="d-chk"><input type="checkbox" id="chk_entertainer"><label for="chk_entertainer">Entertainer</label></div>
+                <div class="d-chk" style="align-items:center;">
+                  <input type="checkbox" id="chk_nature_others"><label for="chk_nature_others">Others, specify:</label>
+                  <input type="text" id="nature_others_text" class="u-input">
+                </div>
+              </div>
+            </div>
+
+            <div class="dmw-cell">
+              <div class="d-row">
+                <span class="d-lbl">&#10003; Jobsite/Country of Deployment:</span>
+                <input type="text" id="sena_jobsite" class="d-grow">
+              </div>
+            </div>
+
+            <div class="dmw-cell">
+              <div class="d-row" style="align-items:center;">
+                <span class="d-lbl">&#10003; Contract Duration:</span>
+                <input type="text" id="sena_cd_fm" placeholder="MM" style="width:22px !important;text-align:center;border:none !important;border-bottom:1px solid #000 !important;border-radius:0 !important;box-shadow:none !important;background:transparent !important;font-size:9.5px;outline:none;height:16px;padding:0 1px;">
+                <span>/</span>
+                <input type="text" id="sena_cd_fd" placeholder="DD" style="width:22px !important;text-align:center;border:none !important;border-bottom:1px solid #000 !important;border-radius:0 !important;box-shadow:none !important;background:transparent !important;font-size:9.5px;outline:none;height:16px;padding:0 1px;">
+                <span>/</span>
+                <input type="text" id="sena_cd_fy" placeholder="YYYY" style="width:36px !important;text-align:center;border:none !important;border-bottom:1px solid #000 !important;border-radius:0 !important;box-shadow:none !important;background:transparent !important;font-size:9.5px;outline:none;height:16px;padding:0 1px;">
+                <span style="margin:0 4px;">to</span>
+                <input type="text" id="sena_cd_tm" placeholder="MM" style="width:22px !important;text-align:center;border:none !important;border-bottom:1px solid #000 !important;border-radius:0 !important;box-shadow:none !important;background:transparent !important;font-size:9.5px;outline:none;height:16px;padding:0 1px;">
+                <span>/</span>
+                <input type="text" id="sena_cd_td" placeholder="DD" style="width:22px !important;text-align:center;border:none !important;border-bottom:1px solid #000 !important;border-radius:0 !important;box-shadow:none !important;background:transparent !important;font-size:9.5px;outline:none;height:16px;padding:0 1px;">
+                <span>/</span>
+                <input type="text" id="sena_cd_ty" placeholder="YYYY" style="width:36px !important;text-align:center;border:none !important;border-bottom:1px solid #000 !important;border-radius:0 !important;box-shadow:none !important;background:transparent !important;font-size:9.5px;outline:none;height:16px;padding:0 1px;">
+              </div>
+            </div>
+
+            <div class="dmw-cell">
+              <div class="d-row">
+                <span class="d-lbl">&#10003; Length of Contract Served:</span>
+                <input type="text" id="sena_length_served" class="d-grow">
+              </div>
+            </div>
+
+            <div class="dmw-cell">
+              <div class="d-row">
+                <span class="d-lbl">&#10003; Position:</span>
+                <input type="text" id="sena_position" class="d-grow">
+              </div>
+              <div class="d-row">
+                <span class="d-lbl">Monthly Salary:</span>
+                <input type="text" id="sena_salary" class="d-grow">
+              </div>
+            </div>
+
+            <div class="dmw-cell">
+              <div class="sec-hdr">&#10003; ACTIONS TAKEN AT THE EMPLOYER LEVEL <em style="font-weight:normal;font-size:8px;">(Aksyon ng Employer)</em></div>
+              <input type="text" id="sena_ea1" class="u-input-full" style="margin-bottom:3px;">
+              <input type="text" id="sena_ea2" class="u-input-full">
+            </div>
+
+            <div class="dmw-cell" style="flex:1;">
+              <div class="sec-hdr">&#10003; ACTIONS TAKEN AT THE POLO LEVEL <em style="font-weight:normal;font-size:8px;">(Aksyon na ginawa sa POLO)</em></div>
+              <input type="text" id="sena_pa1" class="u-input-full" style="margin-bottom:3px;">
+              <input type="text" id="sena_pa2" class="u-input-full">
+            </div>
+
+          </div><!-- end dmw-left -->
+
+          <!-- ===== RIGHT COLUMN ===== -->
+          <div class="dmw-right">
+
+            <div class="dmw-cell">
+              <div style="font-weight:bold;font-size:8.5px;">&#10003; Name of Philippine Recruitment Agency <em style="font-weight:normal;font-size:8px;">(Pangalan ng Agency sa Pilipinas)</em></div>
+              <input type="text" id="sena_agency_name" class="u-input-full" style="font-size:9.5px;height:16px;">
+            </div>
+
+            <div class="dmw-cell">
+              <div class="d-row">
+                <span class="d-lbl">Address</span><span class="d-sublbl">(Opisina):</span>
+                <input type="text" id="sena_agency_address" class="d-grow">
+              </div>
+            </div>
+
+            <div class="dmw-cell">
+              <div class="d-row">
+                <span class="d-lbl">Contact Person</span><span class="d-sublbl">(Taong Kakausapin):</span>
+                <input type="text" id="sena_agency_contact" class="d-grow">
+              </div>
+            </div>
+
+            <div class="dmw-cell">
+              <div class="d-row">
+                <span class="d-lbl">Position</span><span class="d-sublbl">(Katungkulan):</span>
+                <input type="text" id="sena_agency_position" class="d-grow">
+              </div>
+            </div>
+
+            <div class="dmw-cell">
+              <div class="d-row">
+                <span class="d-lbl" style="white-space:normal;line-height:1.2;">Telephone/Cellphone/Fax/eMail Address</span>
+                <input type="text" id="sena_agency_tel" class="d-grow">
+              </div>
+            </div>
+
+            <div class="dmw-cell">
+              <div style="font-weight:bold;font-size:8.5px;">Name of Principal <em style="font-weight:normal;font-size:8px;">(Foreign Placement Agency or Foreign Service Contractor or Employer)</em></div>
+              <div style="font-style:italic;font-size:8px;margin-bottom:1px;">(Pangalan ng Agency sa Abroad)</div>
+              <input type="text" id="sena_principal_name" class="u-input-full" style="font-size:9.5px;height:16px;">
+            </div>
+
+            <div class="dmw-cell">
+              <div class="d-row">
+                <span class="d-lbl">Address</span><span class="d-sublbl">(Opisina):</span>
+                <input type="text" id="sena_principal_address" class="d-grow">
+              </div>
+            </div>
+
+            <div class="dmw-cell">
+              <div class="d-row">
+                <span class="d-lbl">Contact Person</span><span class="d-sublbl">(Taong Kakausapin):</span>
+                <input type="text" id="sena_principal_contact" class="d-grow">
+              </div>
+            </div>
+
+            <div class="dmw-cell">
+              <div class="d-row">
+                <span class="d-lbl">Position</span><span class="d-sublbl">(Katungkulan):</span>
+                <input type="text" id="sena_principal_position" class="d-grow">
+              </div>
+            </div>
+
+            <div class="dmw-cell">
+              <div class="d-row">
+                <span class="d-lbl" style="white-space:normal;line-height:1.2;">Telephone/Cellphone/Fax/eMail Address</span>
+                <input type="text" id="sena_principal_tel" class="d-grow">
+              </div>
+            </div>
+
+            <div class="dmw-cell">
+              <div class="d-row">
+                <span class="d-lbl">Nature of Business:</span>
+                <input type="text" id="sena_nature_biz" class="d-grow">
+              </div>
+            </div>
+
+            <div class="dmw-cell" style="flex:1;">
+              <div style="font-weight:bold;font-size:8.5px;margin-bottom:3px;">&#10003; COMPLAINTS FILED AT OTHER OFFICE/AGENCY <em style="font-weight:normal;font-size:8px;">(Reklamo na dinala sa ibang opisina)</em></div>
+              <table class="cmpl-table">
+                <tr>
+                  <th style="width:28%;">Date</th>
+                  <th style="width:36%;">Office</th>
+                  <th style="width:36%;">Nature of Case</th>
+                </tr>
+                <tr><td><input type="text" id="cmpl1_date"></td><td><input type="text" id="cmpl1_office"></td><td><input type="text" id="cmpl1_nature"></td></tr>
+                <tr><td><input type="text" id="cmpl2_date"></td><td><input type="text" id="cmpl2_office"></td><td><input type="text" id="cmpl2_nature"></td></tr>
+                <tr><td><input type="text" id="cmpl3_date"></td><td><input type="text" id="cmpl3_office"></td><td><input type="text" id="cmpl3_nature"></td></tr>
+              </table>
+            </div>
+
+          </div><!-- end dmw-right -->
+        </div><!-- end dmw-body -->
+
+        <!-- BOTTOM SECTION -->
+        <div class="dmw-bottom">
+
+          <!-- Claims/Issues -->
+          <div class="dmw-bottom-left">
+            <div class="claims-hdr">&#10003; CLAIMS/ISSUES <em style="font-weight:normal;font-size:8px;">(Mga Karaingan)</em></div>
+
+            <!-- Sections 1 & 2 side-by-side -->
+            <div style="display:flex;gap:6px;align-items:flex-start;">
+
+              <!-- 1) Contract Violations -->
+              <div style="flex:0 0 50%;min-width:0;">
+                <div class="claims-sect-title">1) Contract Violations</div>
+                <div class="claims-indent">
+                  <div class="d-chk-sm"><input type="checkbox" id="chk_nonpayment"><label for="chk_nonpayment">Non-payment/underpayment</label></div>
+                  <div style="margin-left:12px;">
+                    <div class="d-chk-sm"><input type="checkbox" id="chk_salary"><label for="chk_salary">Salary</label></div>
+                    <div class="d-chk-sm"><input type="checkbox" id="chk_overtime"><label for="chk_overtime">Overtime Pay</label></div>
+                    <div class="d-chk-sm"><input type="checkbox" id="chk_restday"><label for="chk_restday">Rest Day/Day-off</label></div>
+                    <div class="d-chk-sm"><input type="checkbox" id="chk_sick"><label for="chk_sick">Sick Leave</label></div>
+                    <div class="d-chk-sm"><input type="checkbox" id="chk_vacation"><label for="chk_vacation">Vacation Leave</label></div>
+                    <div class="d-chk-sm"><input type="checkbox" id="chk_holiday"><label for="chk_holiday">Holiday Pay</label></div>
+                  </div>
+                  <div class="d-chk-sm"><input type="checkbox" id="chk_illegal_ded"><label for="chk_illegal_ded">Illegal Deductions</label></div>
+                  <div class="d-chk-sm"><input type="checkbox" id="chk_no_transport"><label for="chk_no_transport">Non-provision of transport</label></div>
+                  <div class="d-chk-sm"><input type="checkbox" id="chk_no_food"><label for="chk_no_food">Non-provision of food, accommodation or its monetary equivalent</label></div>
+                  <div class="d-chk-sm">
+                    <input type="checkbox" id="chk_cv_others"><label for="chk_cv_others">Others, <em>please specify</em></label>
+                    <input type="text" id="cv_others_text" class="u-input">
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2) Other Money Claims -->
+              <div style="flex:1;min-width:0;">
+                <div class="claims-sect-title">2) Other Money Claims</div>
+                <div class="claims-indent">
+                  <div class="d-chk-sm"><input type="checkbox" id="chk_end_service"><label for="chk_end_service">Claim for end service benefits</label></div>
+                  <div class="d-chk-sm"><input type="checkbox" id="chk_airfare"><label for="chk_airfare">Refund of airfare/transportation/repatriation ticket</label></div>
+                  <div class="d-chk-sm"><input type="checkbox" id="chk_unexpired"><label for="chk_unexpired">Payment of unexpired portion of contract</label></div>
+                  <div class="d-chk-sm"><input type="checkbox" id="chk_excess_fees"><label for="chk_excess_fees">Excessive/illegally collected fees</label></div>
+                  <div class="d-chk-sm"><input type="checkbox" id="chk_disability"><label for="chk_disability">Payment of disability benefits</label></div>
+                </div>
+              </div>
+
+            </div><!-- end 2-col -->
+
+            <div class="claims-sect-title" style="margin-top:5px;">3) Delayed in Payment/ Time of Payment <span style="font-weight:normal;">(specify)</span></div>
+            <input type="text" id="sena_delayed_payment" class="u-input-full" style="margin-left:10px;width:calc(100% - 10px) !important;">
+
+            <div class="claims-sect-title">4) Non-Monetary Issues:</div>
+            <div class="claims-indent">
+              <div class="d-chk-sm"><input type="checkbox" id="chk_withhold_passport"><label for="chk_withhold_passport">Withholding of original passport/travel documents</label></div>
+              <div class="d-chk-sm" style="align-items:center;"><input type="checkbox" id="chk_withhold_docs"><label for="chk_withhold_docs">Withholding of other documents, <em>(specify)</em></label><input type="text" id="withhold_docs_text" class="u-input"></div>
+              <div class="d-chk-sm"><input type="checkbox" id="chk_transfer"><label for="chk_transfer">Transfer to other company/employer</label></div>
+              <div class="d-chk-sm"><input type="checkbox" id="chk_illegal_term"><label for="chk_illegal_term">Illegal termination of contract</label></div>
+            </div>
+
+            <div class="claims-sect-title">5) Other Issues <em style="font-weight:normal;">(specify)</em></div>
+            <input type="text" id="sena_other_issues" class="u-input-full" style="margin-left:10px;width:calc(100% - 10px) !important;">
+          </div>
+
+          <!-- Relief + Action -->
+          <div class="dmw-bottom-right">
+            <div style="font-weight:bold;font-size:9px;border-bottom:1px solid #000;padding-bottom:2px;margin-bottom:4px;">
+              &#10003; RELIEF PRAYED FOR <em style="font-weight:normal;font-size:8px;">(Hinahanap na solusyon sa problema)</em>
+            </div>
+            <div class="d-chk-sm"><input type="checkbox" id="chk_r_money"><label for="chk_r_money">Payment of Money Claims</label></div>
+            <div class="d-chk-sm"><input type="checkbox" id="chk_r_refund"><label for="chk_r_refund">Refund of Illegally collected fees</label></div>
+            <div class="d-chk-sm"><input type="checkbox" id="chk_r_passport"><label for="chk_r_passport">Release of original passport/travel documents</label></div>
+            <div class="d-chk-sm"><input type="checkbox" id="chk_r_docs"><label for="chk_r_docs">Release of other documents</label></div>
+            <div class="d-chk-sm"><input type="checkbox" id="chk_r_correction"><label for="chk_r_correction">Correction of time of payment</label></div>
+            <div class="d-chk-sm">
+              <input type="checkbox" id="chk_r_others"><label for="chk_r_others">Others <em>(Please Specify)</em></label>
+              <input type="text" id="relief_others_text" class="u-input">
+            </div>
+            <!-- Blank separator rows matching reference -->
+            <div style="min-height:14px;border-bottom:1px solid #ccc;margin:3px 0;"></div>
+            <div style="min-height:14px;border-bottom:1px solid #ccc;margin-bottom:4px;"></div>
+
+            <div style="font-weight:bold;font-size:9px;background:#f0f0f0;border:1px solid #000;padding:2px 4px;margin:4px 0;">
+              &#10003; ACTION TAKEN/ TO BE TAKEN <em style="font-weight:normal;font-size:8px;">(To be filled-out by SEnA Desk Officer)</em>
+            </div>
+            <div class="d-chk-sm"><input type="checkbox" id="chk_a_counseled"><label for="chk_a_counseled">Advised and Counselled</label></div>
+            <div class="d-chk-sm"><input type="checkbox" id="chk_a_employer"><label for="chk_a_employer">Advised to go back to employer level</label></div>
+            <div class="d-chk-sm" style="align-items:center;">
+              <input type="checkbox" id="chk_a_conference"><label for="chk_a_conference">Set Initial Conference on</label>
+              <input type="text" id="sena_conf_date" class="u-input">
+            </div>
+            <div class="d-chk-sm" style="align-items:center;">
+              <input type="checkbox" id="chk_a_referred"><label for="chk_a_referred">Referred to</label>
+              <input type="text" id="sena_referred_to" class="u-input">
+            </div>
+            <div class="d-chk-sm" style="align-items:center;">
+              <input type="checkbox" id="chk_a_others"><label for="chk_a_others">Others, <em>please specify</em></label>
+              <input type="text" id="action_others_text" class="u-input">
+            </div>
+          </div>
+
+        </div><!-- end dmw-bottom -->
+
+        <!-- FOOTER / SIGNATURES -->
+        <div class="dmw-footer">
+          <!-- Top 2-column signature row: Requestor | Interviewer -->
+          <div class="dmw-sig-row">
+            <div class="dmw-sig-cell" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;">
+              <div class="dmw-sig-line"><input type="text" id="sena_sig_req_name" class="dmw-sig-line-value" style="border:none!important;border-bottom:none!important;"></div>
+              <div class="dmw-sig-cap dmw-sig-cap-tight">&#10003; PRINT NAME AND SIGNATURE</div>
+              <div style="font-style:italic;font-size:8px;color:#555;">(PANGALAN AT LAGDA)</div>
+            </div>
+            <div class="dmw-sig-cell" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;">
+              <div class="sig-block-spaced" style="display:flex;flex-direction:column;justify-content:flex-end;flex:1;padding-bottom:4px;gap:2px;">
+                <div class="dmw-sig-line interviewer-line"><input type="text" id="sena_sig_interviewer" class="dmw-sig-line-value" style="border:none!important;border-bottom:none!important;"></div>
+                <div class="dmw-sig-cap dmw-sig-cap-tight">INTERVIEWER (Name and Signature)</div>
+              </div>
+              <div class="sig-block-spaced" style="display:flex;flex-direction:column;justify-content:flex-end;flex:1;gap:2px;">
+                <div class="dmw-sig-line"><input type="text" id="sena_sig_date" class="dmw-sig-line-value date-value" style="border:none!important;border-bottom:none!important;"></div>
+                <div class="dmw-sig-cap dmw-sig-cap-tight">Date Interviewed</div>
+              </div>
+            </div>
+          </div>
+          <!-- Bottom row: Others table (left) | SEnA Desk Officer (right) -->
+          <div style="display:flex;border-top:1px solid #000;">
+            <div style="flex:1;min-width:0;padding:4px 7px;border-right:1px solid #000;">
+              <div style="font-size:8.5px;font-style:italic;margin-bottom:3px;">Others, if more than one Requesting Party:</div>
+              <table class="dmw-others-table">
+                <tr>
+                  <th style="width:28%;">Name</th>
+                  <th style="width:24%;">Signature</th>
+                  <th style="width:20%;">Contact No.</th>
+                  <th style="width:28%;">Email Address</th>
+                </tr>
+              <tr><td><input type="text"></td><td></td><td><input type="text"></td><td><input type="text"></td></tr>
+              <tr><td><input type="text"></td><td></td><td><input type="text"></td><td><input type="text"></td></tr>
+              <tr><td><input type="text"></td><td></td><td><input type="text"></td><td><input type="text"></td></tr>
+              </table>
+            </div>
+            <div style="flex:0 0 32%;display:flex;flex-direction:column;justify-content:flex-end;padding:5px 10px;text-align:center;">
+              <div style="border-bottom:1px solid #000;min-height:30px;margin-bottom:3px;"></div>
+              <div style="font-size:8px;font-weight:bold;">SEnA DESK OFFICER (Name and Signature)</div>
+            </div>
+          </div>
+        </div><!-- end dmw-footer -->
+
+      </div><!-- end dmw-doc -->
+
+    </div>
+  </main>
+</div>
+
+<script>
+  const { ipcRenderer } = require('electron');
+  const currentUser = JSON.parse(sessionStorage.getItem('currentUser') || 'null');
+  if (!currentUser) window.location.href = 'login.html';
+
+  document.getElementById('userName').textContent        = currentUser.full_name;
+  document.getElementById('sidebarUserName').textContent = currentUser.full_name;
+  document.getElementById('sidebarUserRole').textContent = currentUser.role.toUpperCase();
+  document.getElementById('userAvatar').textContent      = currentUser.full_name.charAt(0).toUpperCase();
+
+  // Pre-fill date filed with today
+  const todayStr = new Date().toLocaleDateString('en-US', { month:'2-digit', day:'2-digit', year:'numeric' });
+  document.getElementById('sena_date_filed').value = todayStr;
+  document.getElementById('sena_sig_interviewer').value = currentUser.full_name;
+  document.getElementById('sena_sig_date').value = todayStr;
+
+  function navigate(page) { window.location.href = page; }
+  function logout()       { sessionStorage.clear(); window.location.href = 'login.html'; }
+
+  var _fbarSuggestions = [], _fbarSugTimer = null, _fbarSugIdx = -1;
+
+  function openFSearch() {
+    var btn = document.getElementById('fbarToggleBtn');
+    btn.classList.remove('fading-in');
+    btn.style.display = 'none';
+    document.getElementById('fbarInputWrap').classList.remove('collapsing');
+    document.getElementById('fbarInputWrap').classList.add('expanded');
+    setTimeout(function() { document.getElementById('caseSearch').focus(); }, 230);
+  }
+  function closeFSearch() {
+    hideFSuggestions();
+    var wrap = document.getElementById('fbarInputWrap');
+    var btn  = document.getElementById('fbarToggleBtn');
+    wrap.classList.add('collapsing');
+    setTimeout(function() {
+      wrap.classList.remove('expanded', 'collapsing');
+      document.getElementById('caseSearch').value = '';
+      var st = document.getElementById('searchStatus');
+      st.textContent = ''; st.className = ''; st.style.background = ''; st.style.color = '';
+      btn.style.display = '';
+      btn.classList.add('fading-in');
+      setTimeout(function() { btn.classList.remove('fading-in'); }, 250);
+    }, 200);
+  }
+  function onFSearchInput(val) {
+    clearTimeout(_fbarSugTimer);
+    _fbarSugIdx = -1;
+    if (!val.trim()) { hideFSuggestions(); return; }
+    _fbarSugTimer = setTimeout(function() { fetchFSuggestions(val.trim()); }, 220);
+  }
+  async function fetchFSuggestions(q) {
+    try {
+      var res = await ipcRenderer.invoke('case:getAll', { limit: 8, offset: 0, filters: { search: q } });
+      if (!res.success || !res.data.cases.length) { showFSuggestions([]); return; }
+      var seen = {}, items = [];
+      res.data.cases.forEach(function(c) {
+        var name = [c.first_name, c.surname].filter(Boolean).join(' ');
+        if (name && !seen[name.toLowerCase()]) {
+          seen[name.toLowerCase()] = true;
+          items.push({ id: c.id, name: name });
+        }
+      });
+      showFSuggestions(items);
+    } catch(e) { hideFSuggestions(); }
+  }
+  function showFSuggestions(items) {
+    _fbarSuggestions = items;
+    var box = document.getElementById('fbarSuggestions');
+    if (!items.length) { hideFSuggestions(); return; }
+    box.innerHTML = items.map(function(item, i) {
+      return '<div class="fbar-sug-item" onclick="pickFSuggestion(' + i + ')">' +
+        '<i class="fas fa-user" style="color:#a0b8d8;font-size:11px;flex-shrink:0;"></i>' +
+        '<span class="fbar-sug-name">' + item.name.replace(/</g, '&lt;') + '</span>' +
+        '<span class="fbar-sug-id">Case #' + item.id + '</span>' +
+      '</div>';
+    }).join('');
+    box.classList.add('open');
+  }
+  function hideFSuggestions() {
+    var box = document.getElementById('fbarSuggestions');
+    if (box) box.classList.remove('open');
+    _fbarSugIdx = -1;
+  }
+  function pickFSuggestion(idx) {
+    var item = _fbarSuggestions[idx];
+    if (!item) return;
+    document.getElementById('caseSearch').value = String(item.id);
+    hideFSuggestions();
+    lookupCase();
+  }
+  function handleFSearchKey(e) {
+    var box   = document.getElementById('fbarSuggestions');
+    var items = box.querySelectorAll('.fbar-sug-item');
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      _fbarSugIdx = Math.min(_fbarSugIdx + 1, items.length - 1);
+      items.forEach(function(el, i) { el.classList.toggle('active', i === _fbarSugIdx); });
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      _fbarSugIdx = Math.max(_fbarSugIdx - 1, 0);
+      items.forEach(function(el, i) { el.classList.toggle('active', i === _fbarSugIdx); });
+    } else if (e.key === 'Enter') {
+      if (_fbarSugIdx >= 0 && items[_fbarSugIdx]) {
+        pickFSuggestion(_fbarSugIdx);
+      } else {
+        hideFSuggestions();
+        lookupCase();
+      }
+    } else if (e.key === 'Escape') {
+      closeFSearch();
+    }
+  }
+  document.addEventListener('click', function(e) {
+    var wrap = document.getElementById('fbarInputWrap');
+    if (wrap && !wrap.contains(e.target)) hideFSuggestions();
+  });
+
+  async function lookupCase() {
+    const raw = document.getElementById('caseSearch').value.trim();
+    const status = document.getElementById('searchStatus');
+    if (!raw) return;
+    status.textContent = 'Searching...';
+    status.className = '';
+    status.style.background = '';
+    try {
+      let result;
+      if (/^\d+$/.test(raw)) {
+        result = await ipcRenderer.invoke('case:getById', parseInt(raw));
+      } else {
+        const allResult = await ipcRenderer.invoke('case:getAll', { limit: 1, offset: 0, filters: { search: raw } });
+        if (allResult.success && allResult.data.cases && allResult.data.cases.length > 0) {
+          result = { success: true, data: allResult.data.cases[0] };
+        } else {
+          result = { success: false };
+        }
+      }
+      if (result.success && result.data) {
+        populateForm(result.data);
+        status.textContent = '\u2713 Found: ' + (result.data.first_name || '') + ' ' + (result.data.surname || '');
+        status.className = 'status-found';
+        status.style.background = '';
+      } else {
+        status.textContent = 'No case found.';
+        status.className = 'status-notfound';
+        status.style.background = '';
+      }
+    } catch (err) {
+      status.textContent = 'Error: ' + err.message;
+      status.className = 'status-notfound';
+      status.style.background = '';
+    }
+  }
+
+  function clearSearchBar() {
+    document.getElementById('caseSearch').value = '';
+    document.getElementById('searchStatus').textContent = '';
+    document.getElementById('searchStatus').className = '';
+    document.getElementById('searchStatus').style.background = '';
+  }
+
+  function populateForm(c) {
+    const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+    const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+    const toFmt = val => {
+      if (!val) return '';
+      try {
+        if (val instanceof Date) {
+          return val.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
+        }
+        const p = String(val).split('T')[0].split('-');
+        return p[1] + '/' + p[2] + '/' + p[0];
+      }
+      catch(e) { return ''; }
+    };
+    const mi = c.middle_name ? c.middle_name.charAt(0) + '.' : '';
+    const fullName = [c.first_name, mi, c.surname].filter(Boolean).join(' ');
+
+    set('sena_req_name',    fullName);
+    set('sena_req_address', [c.barangay, c.municipality, c.province].filter(Boolean).join(', '));
+    set('sena_req_tel',     c.contact_number);
+    set('sena_agency_name', c.philippine_recruitment_agency);
+    set('sena_jobsite',     c.jobsite);
+    set('sena_position',    c.position);
+    set('sena_age',         c.age);
+    set('sena_date_filed', c.entry_date ? toFmt(c.entry_date) : todayStr);
+    setTxt('sena_sig_req_name',    fullName);
+    setTxt('sena_sig_interviewer', c.interviewer || currentUser.full_name);
+    setTxt('sena_sig_date',        c.entry_date ? toFmt(c.entry_date) : todayStr);
+    if (c.sex) {
+      document.getElementById('chk_male').checked   = c.sex.toLowerCase() === 'male';
+      document.getElementById('chk_female').checked = c.sex.toLowerCase() === 'female';
+    }
+  }
+
+  function clearForm() {
+    document.querySelectorAll('#dmwDoc input[type="text"], #dmwDoc input[type="tel"], #dmwDoc input[type="number"]')
+      .forEach(i => i.value = '');
+    document.querySelectorAll('#dmwDoc input[type="checkbox"]').forEach(i => i.checked = false);
+    ['sena_sig_req_name', 'sena_sig_interviewer', 'sena_sig_date'].forEach(id => {
+      const el = document.getElementById(id); if (el) el.value = '';
+    });
+    document.getElementById('sena_date_filed').value = todayStr;
+    document.getElementById('sena_sig_interviewer').value = currentUser.full_name;
+    document.getElementById('sena_sig_date').value = todayStr;
+  }
+
+  function printForm() { window.print(); }
+
+  async function previewPdf() {
+    try {
+      const result = await ipcRenderer.invoke('preview-pdf', { landscape: false, pageSize: 'A4' });
+      if (!result.success) alert('Could not generate preview: ' + (result.error || 'Unknown error'));
+    } catch (err) {
+      alert('Preview error: ' + err.message);
+    }
+  }
+
+  async function savePdf() {
+    const name    = document.getElementById('sena_req_name').value.trim();
+    const dateVal = document.getElementById('sena_date_filed').value;
+    const datePart = dateVal ? dateVal.replace(/\//g, '') : new Date().toISOString().slice(0,10).replace(/-/g,'');
+    const filename = 'SENA-Form' + (name ? '-' + name.replace(/[^a-zA-Z0-9 ]/g,'').replace(/\s+/g,'-') : '') + '-' + datePart + '.pdf';
+    try {
+      const result = await ipcRenderer.invoke('save-pdf', { filename, landscape: false, pageSize: 'A4' });
+      if (result.success) {
+        alert('PDF saved successfully!\n' + result.filePath);
+      } else if (result.error) {
+        alert('Failed to save PDF: ' + result.error);
+      }
+    } catch (err) {
+      alert('Error saving PDF: ' + err.message);
+    }
+  }
+</script>
+  <script src="../scripts/sidebar-toggle.js"></script>
+</body>
+</html>
